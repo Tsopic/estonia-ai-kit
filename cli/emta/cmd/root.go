@@ -19,6 +19,8 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
+var expectedCompany string
+
 var rootCmd = &cobra.Command{
 	Use:   "emta",
 	Short: "CLI for Estonian Tax and Customs Board (EMTA) e-services",
@@ -42,6 +44,7 @@ type sessionFile struct {
 	SessionID     string        `json:"sessionId"`
 	ApplicationID string        `json:"applicationId"`
 	Role          string        `json:"role"`
+	CompanyCode   string        `json:"companyCode,omitempty"`
 	PrincipalID   int           `json:"principalId,omitempty"`
 	Cookies       []savedCookie `json:"cookies,omitempty"`
 }
@@ -60,6 +63,7 @@ func saveSession(s *auth.Session) error {
 		ApplicationID: s.ApplicationID,
 		Role:          s.Role,
 		PrincipalID:   s.PrincipalID,
+		CompanyCode:   s.CompanyCode,
 	}
 
 	// Save cookies from the authenticated client's jar.
@@ -111,6 +115,13 @@ func loadSession() (*auth.Session, error) {
 	}
 	session := auth.LoginWithToken(sf.AccessToken, sf.SessionID)
 	session.PrincipalID = sf.PrincipalID
+	session.CompanyCode = sf.CompanyCode
+	if expectedCompany != "" {
+		if sf.CompanyCode != "" && expectedCompany != sf.CompanyCode {
+			return nil, fmt.Errorf("different saved company. Run emta login for the requested company")
+		}
+		session.CompanyCode = expectedCompany
+	}
 	if sf.ApplicationID != "" {
 		session.ApplicationID = sf.ApplicationID
 	}
@@ -165,6 +176,7 @@ func promptPrincipal(session *auth.Session, company string) error {
 		for _, p := range principals {
 			if p.Type == "LEGAL" && p.Code == company {
 				session.PrincipalID = p.ID
+				session.CompanyCode = company
 				fmt.Printf("Selected: %s (%s)\n", api.CleanCell(p.Name), company)
 				return nil
 			}
@@ -174,6 +186,9 @@ func promptPrincipal(session *auth.Session, company string) error {
 
 	if len(principals) == 1 {
 		session.PrincipalID = principals[0].ID
+		if principals[0].Type == "LEGAL" && len(principals[0].Code) == 8 {
+			session.CompanyCode = principals[0].Code
+		}
 		fmt.Printf("Selected: %s (%s)\n", principals[0].Name, principals[0].Code)
 		return nil
 	}
@@ -205,24 +220,25 @@ func promptPrincipal(session *auth.Session, company string) error {
 
 	selected := principals[choice-1]
 	session.PrincipalID = selected.ID
+	if selected.Type == "LEGAL" && len(selected.Code) == 8 {
+		session.CompanyCode = selected.Code
+	}
 	fmt.Printf("Selected: %s\n", selected.Name)
 	return nil
 }
 
 func init() {
 	var qrWindow bool
+	var qrFD int
 	var company string
 	login := &cobra.Command{
 		Use:   "login",
 		Short: "Authenticate via Smart-ID QR code",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			var session *auth.Session
-			var err error
-			if qrWindow {
-				session, err = auth.LoginWindow()
-			} else {
-				session, err = auth.Login(auth.RenderQR)
+			if cmd.Flags().Changed("qr-fd") && qrFD < 3 {
+				return fmt.Errorf("--qr-fd must be at least 3")
 			}
+			session, err := loginWithQR(qrWindow, qrFD)
 			if err != nil {
 				return fmt.Errorf("login failed: %w", err)
 			}
@@ -249,6 +265,7 @@ func init() {
 		},
 	}
 	login.Args = cobra.NoArgs
+	login.Flags().IntVar(&qrFD, "qr-fd", 0, "Send the private viewer URL once to an inherited writable pipe (Unix, fd >= 3)")
 	login.Flags().BoolVar(&qrWindow, "qr-window", false, "Open a rotating QR in the local default browser instead of printing it")
 	login.Flags().StringVar(&company, "company", "", "Select a represented company by registry code")
 	rootCmd.AddCommand(login)
@@ -269,6 +286,8 @@ func init() {
 		Use:   "tsd",
 		Short: "Income and social tax return (TSD) operations",
 	}
+
+	tsdCmd.PersistentFlags().StringVar(&expectedCompany, "company", "", "Verify the represented Estonian registry code on each portal page")
 
 	// tsd list
 	var listYear string

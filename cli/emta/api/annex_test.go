@@ -64,3 +64,25 @@ func TestParseAnnexRejectsUnrecognizedOrAmbiguousData(t *testing.T) {
 		})
 	}
 }
+
+func TestPortalINF1ReadsSelectedPaymentOnly(t *testing.T) {
+	const page = `<table id="Inf1Table1"><thead><tr>
+<th>Isik<br><i>13000</i></th><th>Nimi<br><i>13020</i></th>
+<th>Väljamakse liik<br><i>13050</i></th><th>Summa<br><i>13060</i></th>
+</tr></thead>
+<tbody class="template group viewing"><tr><td>template</td></tr></tbody>
+<tbody class="group viewing"><tr>
+<td><input type="hidden" value="sensitive"><input type="text" value="00000000000"></td>
+<td><input type="text" value="Example"></td>
+<td><abbr>DK</abbr><select><option value="AOT">Other</option><option selected="selected" value="DK">Dividend</option></select></td>
+<td><input disabled type="text" value="2 000,00"><input type="hidden" value="1000"></td>
+</tr></tbody><tbody class="total-line-group"><tr><td colspan="3">Total</td><td>0</td></tr></tbody></table>`
+	rows, err := ParseAnnex([]byte(page), "inf1")
+	want := [][]string{{"Recipient ID (masked)", "Recipient", "Payment type", "Amount"}, {"[redacted]", "Example", "DK", "2 000,00"}}
+	if err != nil || !reflect.DeepEqual(rows, want) {
+		t.Fatalf("rows %v, error %v", rows, err)
+	}
+	if _, err := ParseAnnex([]byte(strings.Replace(page, `selected="selected"`, "", 1)), "inf1"); err == nil {
+		t.Fatal("unselected option treated as a payment")
+	}
+}

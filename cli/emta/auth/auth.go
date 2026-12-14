@@ -37,6 +37,7 @@ type Session struct {
 	ApplicationID string
 	Role          string
 	PrincipalID   int
+	CompanyCode   string
 	Client        *http.Client
 }
 

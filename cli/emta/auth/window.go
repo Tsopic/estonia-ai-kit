@@ -18,7 +18,17 @@ import (
 // LoginWindow opens a private loopback viewer on the first Smart-ID challenge.
 // The viewer gets only the rotating image, never cookies or a device link.
 func LoginWindow() (*Session, error) {
-	w := &qrWindow{open: openBrowser}
+	return LoginWindowWithOpener(openBrowser)
+}
+
+// LoginWindowWithOpener hands the private viewer URL to open once, on the first
+// challenge. It does not launch a browser or print the URL. The viewer closes
+// when login finishes, including when the handoff fails.
+func LoginWindowWithOpener(open func(string) error) (*Session, error) {
+	if open == nil {
+		return nil, errors.New("QR viewer opener is required")
+	}
+	w := &qrWindow{open: open}
 	defer w.close()
 	return Login(w.render)
 }

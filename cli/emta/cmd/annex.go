@@ -38,6 +38,9 @@ func annexCommand(kind, label string) *cobra.Command {
 			var rows [][]string
 			var err error
 			if path != "" {
+				if expectedCompany != "" {
+					return errors.New("--company checks online pages only. Verify local exports separately")
+				}
 				data, e := readExport(path)
 				if e != nil {
 					return e

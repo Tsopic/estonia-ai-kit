@@ -17,6 +17,10 @@ Abitekstis peaksid nägema käske `login`, `logout`, `tsd` ja `prepayment`. Kui 
 
 ## 2. Logi sisse ja vali ettevõte
 
+T3 Code’is palu agendil avada Smart-ID QR-kood T3 brauseripaneelis. [T3 juhis](../../plugins/emta/skills/emta/references/t3.md) kasutab Unixis valikut `--qr-fd`, et edastada vaaturi ajutine aadress otse tööriistade vahel. QR-kood uueneb kuni kaks minutit. Kinnita ainult telefonis.
+
+Kui käivitad tööriista ise, kasuta järgmist käsku.
+
 ```sh
 ./emta login --qr-window
 ```
@@ -30,15 +34,17 @@ Kui esindatavaid on mitu, vali terminalis ettevõte nime ja registrikoodi järgi
 ## 3. Leia õige kuu deklaratsioon
 
 ```sh
-./emta tsd list --year 2026
+./emta tsd list --year 2026 --company 12345678
 ```
+
+Kasuta näidetes oma ettevõtte registrikoodi. Valik `--company` kontrollib esindatavat e-MTA lehelt, ka vana seansi korral. Uue seansi puhul jätab tööriist valitud Eesti ettevõtte registrikoodi meelde. Kui esindatav ei klapi, logi uuesti sisse.
 
 Vali väljamakse aasta. Ilma parameetrita `--year` kuvatakse jooksev aasta. Kontrolli esindatava nime, perioodi (`Period`), esitamisaega (`Submitted`) ja olekut (`Status`). Kui sama kuu kohta on mitu versiooni, kasuta kehtivat esitatud deklaratsiooni. Kahtluse korral kontrolli versiooni portaalis.
 
 Kopeeri veerust `ID` deklaratsiooni tunnus. Asenda järgmises näites `123456` selle tunnusega.
 
 ```sh
-./emta tsd show 123456
+./emta tsd show 123456 --company 12345678
 ```
 
 Kontrolli koondvormil uuesti ettevõtet, perioodi, olekut ja valuutat. Kui esindatav puudub või ei klapi, ära kasuta tulemust. **Tühi loetelu või puuduv maksukood ei tõenda, et deklaratsioon puudub või summa on null.** Kontrolli puuduvaid andmeid portaalis.
@@ -57,11 +63,11 @@ Alusta dividendi väljamakse kuust. Näiteks juunis makstud dividendi puhul ava 
 Kontrolli enne lisa avamist sama tunnusega koondvormi.
 
 ```sh
-./emta tsd annex7 123456
-./emta tsd inf1 123456
+./emta tsd annex7 123456 --company 12345678
+./emta tsd inf1 123456 --company 12345678
 ```
 
-Need katselised käsud kasutavad vaid sama deklaratsiooni üheselt tuvastatavat vaatamislinki. Kui linki ei leita, salvesta e-MTA-st vastav tabel. Allolevad käsud töötavad ka ilma sisselogimiseta. Kontrolli failis ettevõtet ja perioodi.
+Need katselised käsud kasutavad vaid sama deklaratsiooni üheselt tuvastatavat vaatamislinki. Tööriist võrdleb lisa ja koondvormi esindatavat, perioodi, olekut ja valuutat. Kui linki ei leita, salvesta e-MTA-st vastav tabel. Allolevad käsud töötavad ka ilma sisselogimiseta. Kontrolli failis ettevõtet ja perioodi.
 
 ```sh
 ./emta tsd annex7 --file lisa7.html

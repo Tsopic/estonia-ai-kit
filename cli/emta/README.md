@@ -59,11 +59,15 @@ To remove the local session from the keychain, run the following command. This d
 ./emta logout
 ```
 
+### Smart-ID in T3 Code
+
+Ask the agent to display the rotating QR in the T3 browser panel. Follow the [private T3 handoff](../../plugins/emta/skills/emta/references/t3.md). Unix integration clients can pass `--qr-fd N` with an inherited writable pipe descriptor of at least 3. Read one newline-terminated loopback URL and immediately open it in a trusted local browser. Keep the process running through confirmation. The viewer closes when authentication ends. Never log the URL or put it in a message.
+
 ### List TSD Declarations
 
 ```sh
 ./emta tsd list              # current year
-./emta tsd list --year 2025  # specific year
+./emta tsd list --year 2025 --company 12345678  # use your registry code
 ```
 
 ### Show TSD Summary
@@ -71,6 +75,8 @@ To remove the local session from the keychain, run the following command. This d
 ```sh
 ./emta tsd show 123456
 ```
+
+Company logins retain the selected Estonian registry code in the keychain. Use `--company 12345678` on any online TSD read to verify the represented party explicitly, including on older sessions. Change that example to the expected registry code. A mismatch stops the read. An annex must match its summary on represented party, period, status and currency. File mode cannot verify the represented party.
 
 Replace `123456` with the ID of the current submitted version from `tsd list`. Verify the represented person, period and status in the output. If any of them is missing or unexpected, check the portal before using the data. HTML changes can produce an empty list or omit amounts. A missing row does not establish a zero balance.
 

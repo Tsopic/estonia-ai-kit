@@ -6,6 +6,8 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Binary at `./emta` (or
 
 ### Login (interactive, requires user to scan QR code)
 
+Read the [e-MTA skill](../../plugins/emta/skills/emta/SKILL.md) before using a live session. In T3 Code, use the [private QR handoff](../../plugins/emta/skills/emta/references/t3.md) when the user requests it. For a local desktop use the following command.
+
 ```sh
 ./emta login --qr-window
 ```
@@ -31,7 +33,7 @@ Session is stored in the OS keychain (encrypted). Expires after ~30 minutes.
 ./emta tsd show <declaration-id>
 ```
 
-Get the declaration ID from `tsd list`. Verify company, period and status before using that ID with `tsd annex7` or `tsd inf1`. Both accept `--file PATH` instead of an ID for local CSV or HTML tables. Use `prepayment --file PATH` for local statements. Check missing or unsupported data in the portal.
+Use `--company` with the verified registry code for each online read. Get the declaration ID from `tsd list`. Verify company, period and status before using that ID with `tsd annex7` or `tsd inf1`. Both accept `--file PATH` instead of an ID for local CSV or HTML tables. Use `prepayment --file PATH` for local statements. Check missing or unsupported data in the portal.
 
 ## Notes
 

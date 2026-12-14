@@ -61,6 +61,16 @@ func (c *Client) GetAnnex(id, kind string) ([][]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	parent, err := readIdentity(string(body))
+	if err != nil {
+		return nil, err
+	}
+	if err := parent.checkCompany(c.session.CompanyCode); err != nil {
+		return nil, err
+	}
+	if err := parent.checkForm(); err != nil {
+		return nil, err
+	}
 	link, err := annexURL(body, summary, id, kind)
 	if err != nil {
 		return nil, err
@@ -68,6 +78,10 @@ func (c *Client) GetAnnex(id, kind string) ([][]string, error) {
 	data, err := c.doGet(link)
 	if err != nil {
 		return nil, err
+	}
+	child, err := readIdentity(string(data))
+	if err != nil || child != parent {
+		return nil, errors.New("annex identity, period, status or currency differs from summary")
 	}
 	return ParseAnnex(data, kind)
 }

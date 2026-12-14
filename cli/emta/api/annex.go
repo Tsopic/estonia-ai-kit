@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"golang.org/x/net/html"
 )
 
 // Scalar codes from the MTA form valid for payments from 2025-01-01:
@@ -21,7 +23,7 @@ func ParseAnnex(data []byte, kind string) ([][]string, error) {
 	if kind != "annex7" && kind != "inf1" {
 		return nil, fmt.Errorf("unsupported annex kind %q", kind)
 	}
-	tables := HTMLTables(data)
+	tables := htmlTables(data, kind == "inf1")
 	if len(tables) == 0 {
 		rows, err := CSVRows(data)
 		if err != nil {
@@ -136,6 +138,37 @@ var inf1Fields = []struct {
 	{"13074", "Withheld income tax", nil, true},
 }
 
+// In the e-MTA view the header label is translated, with the stable field
+// code in italics. A payment type includes an abbreviation and a full list
+// of possible options. Only the selected option is a transaction value.
+func inf1Cell(n *html.Node) string {
+	for el := range n.Descendants() {
+		if el.Type != html.ElementNode {
+			continue
+		}
+		if n.Data == "th" && el.Data == "i" {
+			code := nodeText(el)
+			if len(code) == 5 && strings.HasPrefix(code, "130") && declarationIDPattern.MatchString(code) {
+				return code
+			}
+		}
+		if el.Data == "select" {
+			for opt := range el.Descendants() {
+				if opt.Type != html.ElementNode || opt.Data != "option" {
+					continue
+				}
+				for _, a := range opt.Attr {
+					if a.Key == "selected" {
+						return CleanCell(attribute(opt, "value"))
+					}
+				}
+			}
+			return ""
+		}
+	}
+	return nodeText(n)
+}
+
 func inf1Header(row []string) map[int]int {
 	columns := map[int]int{}
 	for i, cell := range row {
@@ -203,6 +236,9 @@ func parseINF1Table(table [][]string) ([][]string, error) {
 		}
 		if len(row) != width {
 			return nil, fmt.Errorf("unsupported INF 1 row width")
+		}
+		if CleanCell(row[columns[3]]) == "" {
+			return nil, fmt.Errorf("missing INF 1 payment type")
 		}
 		record := []string{}
 		for _, field := range fields {

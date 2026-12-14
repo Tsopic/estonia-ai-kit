@@ -257,17 +257,20 @@ func (c *Client) GetTSDList(year string) (*TSDListResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetching TSD list: %w", err)
 	}
-	return parseTSDList(string(body))
+	return parseTSDList(string(body), c.session.CompanyCode)
 }
 
-func parseTSDList(html string) (*TSDListResult, error) {
+func parseTSDList(html string, company string) (*TSDListResult, error) {
 	result := &TSDListResult{}
 
-	// Extract person/company name from header
-	personRe := regexp.MustCompile(`Person represented</span>\s*<div>\s*<span>([^<]+)</span>`)
-	if m := personRe.FindStringSubmatch(html); m != nil {
-		result.Person = strings.TrimSpace(m[1])
+	id, err := readIdentity(html)
+	if err != nil {
+		return nil, err
 	}
+	if err := id.checkCompany(company); err != nil {
+		return nil, err
+	}
+	result.Person = id.displayName()
 
 	// Find the table body
 	tbodyStart := strings.Index(html, "<tbody>")
@@ -329,46 +332,24 @@ func (c *Client) GetTSDSummary(declarationID string) (*TSDSummary, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetching TSD summary: %w", err)
 	}
-	return parseTSDSummary(string(body))
+	return parseTSDSummary(string(body), c.session.CompanyCode)
 }
 
-func parseTSDSummary(html string) (*TSDSummary, error) {
+func parseTSDSummary(html string, company string) (*TSDSummary, error) {
 	html = strings.NewReplacer("&nbsp;", " ", "&#160;", " ", "&#8239;", " ").Replace(html)
-	summary := &TSDSummary{}
-
-	summary.Form = "FORM TSD"
-
-	// Extract year and month from <span id="declarationYear">2026</span>
-	yearRe := regexp.MustCompile(`id="declarationYear"[^>]*>(\d+)<`)
-	monthRe := regexp.MustCompile(`id="declarationMonth"[^>]*>(\d+)<`)
-	year, month := "", ""
-	if m := yearRe.FindStringSubmatch(html); m != nil {
-		year = m[1]
+	id, err := readIdentity(html)
+	if err != nil {
+		return nil, err
 	}
-	if m := monthRe.FindStringSubmatch(html); m != nil {
-		month = m[1]
+	if err := id.checkCompany(company); err != nil {
+		return nil, err
 	}
-	if year != "" {
-		summary.Period = fmt.Sprintf("%s/%s", year, month)
+	if company != "" {
+		if err := id.checkForm(); err != nil {
+			return nil, err
+		}
 	}
-
-	// Extract status from <span id="declarationStatus"...>Submitted</span>
-	statusRe := regexp.MustCompile(`id="declarationStatus"[^>]*>([^<]+)<`)
-	if m := statusRe.FindStringSubmatch(html); m != nil {
-		summary.Status = strings.TrimSpace(m[1])
-	}
-
-	// Extract currency
-	currRe := regexp.MustCompile(`Currency:</span>\s*<span>(\w+)<`)
-	if m := currRe.FindStringSubmatch(html); m != nil {
-		summary.Currency = m[1]
-	}
-
-	// Extract person name from header (spans multiple lines)
-	personRe := regexp.MustCompile(`(?s)Person represented</span>\s*<div>\s*<span>([^<]+)</span>`)
-	if m := personRe.FindStringSubmatch(html); m != nil {
-		summary.Person = strings.TrimSpace(m[1])
-	}
+	summary := &TSDSummary{Form: "FORM TSD", Period: id.year + "/" + id.month, Person: id.displayName(), Status: id.status, Currency: id.currency}
 
 	// Extract summary lines
 	codeRe := regexp.MustCompile(`<td class="type"><b>(\d+)</b></td>\s*<td class="right">\s*([-+0-9][0-9.,\s\x{a0}\x{202f}]*)\s*</td>`)
@@ -405,7 +386,7 @@ func parseTSDSummary(html string) (*TSDSummary, error) {
 		})
 	}
 
-	if year == "" || month == "" || len(summary.Lines) == 0 {
+	if id.year == "" || id.month == "" || len(summary.Lines) == 0 {
 		return nil, fmt.Errorf("unrecognized TSD summary. Check the portal")
 	}
 	return summary, nil

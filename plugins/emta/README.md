@@ -16,6 +16,10 @@ Follow the [CLI setup instructions](../../cli/emta/README.md) to build the fork.
 /plugin install emta@estonia-ai-kit
 ```
 
+## T3 Code and Codex
+
+Install the [emta skill](skills/emta/SKILL.md) by copying the full `skills/emta` directory, including `references`, into your personal skills directory. Start a new session to discover the skill. For a remote desktop, request the QR in T3 Code and verify the service on your phone.
+
 ## Security
 
 This plugin accesses real tax data through an authenticated government session. Review agent actions before approving them.

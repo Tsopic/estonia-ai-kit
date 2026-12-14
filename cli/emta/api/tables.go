@@ -62,7 +62,9 @@ func nodeText(n *html.Node) string {
 }
 
 // HTMLTables preserves row boundaries. Nested tables are independent.
-func HTMLTables(body []byte) [][][]string {
+func HTMLTables(body []byte) [][][]string { return htmlTables(body, false) }
+
+func htmlTables(body []byte, inf1 bool) [][][]string {
 	doc, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
 		return nil
@@ -71,6 +73,13 @@ func HTMLTables(body []byte) [][][]string {
 	var walk func(*html.Node, *[][]string, *[]string)
 	walk = func(n *html.Node, table *[][]string, row *[]string) {
 		if n.Type == html.ElementNode {
+			if inf1 && n.Data == "tbody" {
+				for _, class := range strings.Fields(attribute(n, "class")) {
+					if class == "template" || class == "total-line-group" {
+						return
+					}
+				}
+			}
 			switch n.Data {
 			case "script", "style", "template", "noscript":
 				return
@@ -97,7 +106,11 @@ func HTMLTables(body []byte) [][][]string {
 				return
 			case "td", "th":
 				if row != nil {
-					*row = append(*row, nodeText(n))
+					if inf1 {
+						*row = append(*row, inf1Cell(n))
+					} else {
+						*row = append(*row, nodeText(n))
+					}
 				}
 			}
 		}
