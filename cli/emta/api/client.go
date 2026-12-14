@@ -44,12 +44,11 @@ func (c *Client) ensureSession() error {
 
 	// TSD answers 500 until the principal is selected in WFM, and no longer
 	// redirects there to ask for it.
-	principalSet := false
-	if c.session.PrincipalID != 0 {
-		if err := c.setPrincipalWithToken(c.session.PrincipalID); err != nil {
-			fmt.Printf("Warning: principal selection returned: %v\n", err)
-		}
-		principalSet = true
+	if c.session.PrincipalID <= 0 {
+		return fmt.Errorf("no selected principal. Run 'emta login' again")
+	}
+	if err := c.setPrincipalWithToken(c.session.PrincipalID); err != nil {
+		return err
 	}
 
 	year := strconv.Itoa(time.Now().Year())
@@ -104,28 +103,20 @@ func (c *Client) ensureSession() error {
 
 	// Need to go through WFM principal selection
 	if !wfmRedirect {
-		return fmt.Errorf("unexpected redirect to: %s", finalURL)
+		return fmt.Errorf("unexpected TSD redirect. Run emta login again")
 	}
 
-	fmt.Println("Setting up TSD session...")
-
-	// Select principal using Bearer token
-	if !principalSet {
-		if err := c.setPrincipalWithToken(c.session.PrincipalID); err != nil {
-			// 409 might mean we need to try a different approach
-			fmt.Printf("Warning: principal selection returned: %v\n", err)
-		}
+	if redirectURI == "" {
+		return fmt.Errorf("missing TSD redirect")
 	}
-
-	// Follow the WFM validate redirect to establish TSD session
-	if redirectURI != "" {
-		validateURL := baseURL + "/wfm-api/redirect/client/v2/validate?redirect_uri=" + url.QueryEscape(redirectURI)
-		resp, err := c.session.Client.Get(validateURL)
-		if err != nil {
-			return fmt.Errorf("validating redirect: %w", err)
-		}
-		io.ReadAll(resp.Body)
-		resp.Body.Close()
+	validateURL := baseURL + "/wfm-api/redirect/client/v2/validate?redirect_uri=" + url.QueryEscape(redirectURI)
+	resp, err = c.session.Client.Get(validateURL)
+	if err != nil {
+		return fmt.Errorf("validating TSD redirect failed")
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(resp.Request.URL.String(), baseURL+"/tsd2/") {
+		return fmt.Errorf("TSD session validation failed")
 	}
 
 	c.initialized = true
@@ -138,11 +129,10 @@ func (c *Client) setPrincipalWithToken(principalID int) error {
 	if err != nil {
 		return fmt.Errorf("creating set-principal request: %w", err)
 	}
-	c.setAuthHeaders(req)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/plain, */*")
 
-	resp, err := c.session.Client.Do(req)
+	resp, err := c.doAuthenticated(req)
 	if err != nil {
 		return fmt.Errorf("setting principal: %w", err)
 	}
@@ -170,31 +160,32 @@ func (c *Client) FetchPrincipals() ([]Principal, error) {
 	if err != nil {
 		return nil, fmt.Errorf("creating principals request: %w", err)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.session.AccessToken)
-	req.Header.Set("X-Application-Id", c.session.ApplicationID)
-	req.Header.Set("X-Session-Id", c.session.SessionID)
-	req.Header.Set("X-Role", c.session.Role)
 	req.Header.Set("Accept", "application/json, text/plain, */*")
 
-	resp, err := c.session.Client.Do(req)
+	resp, err := c.doAuthenticated(req)
 	if err != nil {
 		return nil, fmt.Errorf("listing principals: %w", err)
 	}
 	defer resp.Body.Close()
-	data, _ := io.ReadAll(resp.Body)
-
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("listing principals failed: status %d", resp.StatusCode)
+	}
 	var principals []Principal
-	if err := json.Unmarshal(data, &principals); err != nil {
-		return nil, fmt.Errorf("parsing principals: %w", err)
+	if err := json.NewDecoder(resp.Body).Decode(&principals); err != nil {
+		return nil, fmt.Errorf("invalid principals response")
 	}
 	return principals, nil
 }
 
-func (c *Client) setAuthHeaders(req *http.Request) {
+// Do not forward the session ID or bearer token on redirects.
+func (c *Client) doAuthenticated(req *http.Request) (*http.Response, error) {
 	req.Header.Set("Authorization", "Bearer "+c.session.AccessToken)
 	req.Header.Set("X-Application-Id", c.session.ApplicationID)
 	req.Header.Set("X-Session-Id", c.session.SessionID)
 	req.Header.Set("X-Role", c.session.Role)
+	client := *c.session.Client
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return client.Do(req)
 }
 
 func (c *Client) doGet(rawURL string) ([]byte, error) {
@@ -205,19 +196,18 @@ func (c *Client) doGet(rawURL string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.setAuthHeaders(req)
-	resp, err := c.session.Client.Do(req)
+	resp, err := c.doAuthenticated(req)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("TSD read failed")
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unexpected TSD status %d. Check your login", resp.StatusCode)
 	}
-	// If the response is very short or looks like a login/error page, report it
-	if len(body) < 200 || resp.StatusCode != 200 {
-		return nil, fmt.Errorf("unexpected response (status %d, %d bytes): %s", resp.StatusCode, len(body), string(body[:min(200, len(body))]))
+	const limit = 32 << 20
+	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil || len(body) > limit {
+		return nil, fmt.Errorf("invalid or oversized TSD response")
 	}
 	return body, nil
 }
@@ -260,6 +250,9 @@ type TSDListResult struct {
 // GetTSDList fetches the list of TSD declarations for a given year.
 // It scrapes the HTML page at /tsd2/client/declarations/{year}
 func (c *Client) GetTSDList(year string) (*TSDListResult, error) {
+	if len(year) != 4 || !declarationIDPattern.MatchString(year) {
+		return nil, fmt.Errorf("expected a four-digit year")
+	}
 	body, err := c.doGet(baseURL + "/tsd2/client/declarations/" + year)
 	if err != nil {
 		return nil, fmt.Errorf("fetching TSD list: %w", err)
@@ -279,8 +272,8 @@ func parseTSDList(html string) (*TSDListResult, error) {
 	// Find the table body
 	tbodyStart := strings.Index(html, "<tbody>")
 	tbodyEnd := strings.Index(html, "</tbody>")
-	if tbodyStart == -1 || tbodyEnd == -1 {
-		return result, nil // empty list
+	if tbodyStart < 0 || tbodyEnd < tbodyStart {
+		return nil, fmt.Errorf("unrecognized TSD list. Check the portal")
 	}
 	tbody := html[tbodyStart:tbodyEnd]
 
@@ -329,6 +322,9 @@ func parseTSDList(html string) (*TSDListResult, error) {
 
 // GetTSDSummary fetches the TSD summary form (codes 110-119) for a given declaration.
 func (c *Client) GetTSDSummary(declarationID string) (*TSDSummary, error) {
+	if !declarationIDPattern.MatchString(declarationID) {
+		return nil, fmt.Errorf("expected a numeric declaration ID")
+	}
 	body, err := c.doGet(baseURL + "/tsd2/client/declaration/" + declarationID + "/summary/show/")
 	if err != nil {
 		return nil, fmt.Errorf("fetching TSD summary: %w", err)
@@ -337,6 +333,7 @@ func (c *Client) GetTSDSummary(declarationID string) (*TSDSummary, error) {
 }
 
 func parseTSDSummary(html string) (*TSDSummary, error) {
+	html = strings.NewReplacer("&nbsp;", " ", "&#160;", " ", "&#8239;", " ").Replace(html)
 	summary := &TSDSummary{}
 
 	summary.Form = "FORM TSD"
@@ -374,7 +371,7 @@ func parseTSDSummary(html string) (*TSDSummary, error) {
 	}
 
 	// Extract summary lines
-	codeRe := regexp.MustCompile(`<td class="type"><b>(\d+)</b></td>\s*<td class="right">\s*([\d,]+)\s*</td>`)
+	codeRe := regexp.MustCompile(`<td class="type"><b>(\d+)</b></td>\s*<td class="right">\s*([-+0-9][0-9.,\s\x{a0}\x{202f}]*)\s*</td>`)
 	codeMatches := codeRe.FindAllStringSubmatchIndex(html, -1)
 
 	for _, idx := range codeMatches {
@@ -408,5 +405,8 @@ func parseTSDSummary(html string) (*TSDSummary, error) {
 		})
 	}
 
+	if year == "" || month == "" || len(summary.Lines) == 0 {
+		return nil, fmt.Errorf("unrecognized TSD summary. Check the portal")
+	}
 	return summary, nil
 }

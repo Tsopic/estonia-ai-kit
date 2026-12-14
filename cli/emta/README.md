@@ -18,7 +18,7 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 
 [Tsopic/estonia-ai-kit](https://github.com/Tsopic/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
 
-The CLI lists declarations and reads TSD summaries. It has no commands to change or file returns, read annex 7 or INF 1, or inspect the prepayment account. Selecting the represented person changes the portal session.
+The CLI lists declarations, reads TSD summaries and supports selected annex tables and local prepayment statements. It cannot change or file returns. Selecting the represented person changes the portal session.
 
 ## Prerequisites
 
@@ -41,11 +41,15 @@ Run the examples from this directory. For a command on your PATH, run `go instal
 
 ### Login
 
-Authenticate via Smart-ID QR code. If several principals are available, select the company or person by name and registration code. A single principal is selected automatically. Stop on any principal or TSD setup warning, even if login reports success.
+Authenticate via Smart-ID QR code. If several principals are available, select the company or person by name and registration code. A single principal is selected automatically. Check the selected name and code and wait for confirmation that the session was saved.
 
 ```sh
-./emta login
+./emta login --qr-window
+./emta login --qr-window --company 12345678  # use your registry code
+./emta login                                # terminal QR
 ```
+
+Choose one command. Run the window option on the computer where you can see the default browser. A temporary viewer on `127.0.0.1` displays rotating QR images generated locally. Scan with Smart-ID and verify the service on your phone. The image disappears after authentication. Check the terminal for the result. Keep the viewer URL and QR private. Reloading the tab loses its key. If the browser fails to open, cancel and use terminal mode.
 
 Session is stored in the OS keychain (macOS Keychain, GNOME Keyring, Windows Credential Manager) and expires after ~30 minutes server-side.
 
@@ -70,6 +74,22 @@ To remove the local session from the keychain, run the following command. This d
 
 Replace `123456` with the ID of the current submitted version from `tsd list`. Verify the represented person, period and status in the output. If any of them is missing or unexpected, check the portal before using the data. HTML changes can produce an empty list or omit amounts. A missing row does not establish a zero balance.
 
+### Annex 7, INF 1 and prepayment transactions
+
+```sh
+./emta tsd annex7 123456
+./emta tsd inf1 123456
+./emta tsd annex7 --file annex7.html
+./emta tsd inf1 --file inf1.csv --json
+./emta prepayment --file statement.csv --from 2026-07-01 --to 2026-10-31
+```
+
+Check the summary first. Online annex commands follow a unique supported view link on that declaration only. If unavailable, use a local UTF-8 CSV or HTML table (32 MiB maximum). Prepayment requires a file. File mode works offline. All three commands support `--json`. These layouts are experimental and tested with fixtures. Verify the company, period and results against the original.
+
+- Annex 7 supports scalar code and amount rows with an optional description before or after the code.
+- INF 1 accepts headers such as `13000;13020;13050;13060`. Identifier columns are masked. Names and payment amounts remain sensitive.
+- Prepayment accepts headers such as `Date;Amount;Type;Description`. Dates are inclusive. The output retains source columns. A transaction with insufficient evidence of inflow or settlement is marked `unknown`.
+
 ## Check the build without signing in
 
 ```sh
@@ -80,7 +100,7 @@ go vet ./...
 ./emta tsd show --help
 ```
 
-These checks use local fixtures and help text. Live Smart-ID authentication and comparison with a filed return require an authorized user.
+These checks use local fixtures and help text. Install Node.js to include the QR viewer DOM test. Live Smart-ID authentication and comparison with a filed return require an authorized user.
 
 ## How It Works
 

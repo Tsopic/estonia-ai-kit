@@ -1,6 +1,6 @@
-# Kuidas kontrollida TSD koondandmeid e-MTA käsureatööriistaga
+# Kuidas kontrollida TSD-d ja ettemaksukontot e-MTA käsureatööriistaga
 
-`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Selle versiooniga ei saa deklaratsioone muuta ega esitada. Tööriist loeb e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
+`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Ettemaksukonto jaoks on vaja kohalikku väljavõtet. Selle versiooniga ei saa deklaratsioone muuta ega esitada. Tööriist loeb e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
 
 ## 1. Ehita tööriist
 
@@ -13,17 +13,19 @@ go build -trimpath -o emta .
 ./emta --help
 ```
 
-Abitekstis peaksid nägema käske `login`, `logout` ja `tsd`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
+Abitekstis peaksid nägema käske `login`, `logout`, `tsd` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
 
 ## 2. Logi sisse ja vali ettevõte
 
 ```sh
-./emta login
+./emta login --qr-window
 ```
 
-Skanni terminalis kuvatav QR-kood Smart-ID rakendusega. Kontrolli teenust ja kinnita sisselogimine telefonis. Kui esindatavaid on mitu, vali nime ja registrikoodi järgi õige ettevõtte järjekorranumber. Ainsa esindatava valib tööriist ise.
+Käivita käsk arvutis, mille brauserit näed. Smart-ID QR-kood avaneb vaikebrauseris ja uueneb automaatselt. Skanni kood Smart-ID rakendusega, kontrolli telefonis teenust ja kinnita ainult enda algatatud sisselogimine. Pärast autentimist kaob kood. Tulemus kuvatakse terminalis. Kui brauser ei avane, katkesta käsk ja kasuta terminalis käsku `./emta login`.
 
-Kui näed hoiatust esindatava valiku või TSD avamise kohta, katkesta kontroll ka siis, kui tööriist teatab sisselogimise õnnestumisest. Logi välja ja proovi uuesti. Kui hoiatus kordub, kasuta [e-MTA portaali](https://www.emta.ee/).
+Kood luuakse samas arvutis. Vaatur kuulab ainult aadressil `127.0.0.1` ja töötab autentimise ajal. Ära jaga akna aadressi ega QR-koodi. Kui lehe uuesti laadid, alusta sisselogimist uuesti.
+
+Kui esindatavaid on mitu, vali terminalis ettevõte nime ja registrikoodi järgi. Ainsa esindatava valib tööriist ise. Valiku saad ette anda käsuga `./emta login --qr-window --company 12345678`. Asenda näidiskood ettevõtte registrikoodiga. Kontrolli terminalis valitud ettevõtet ja jätka alles pärast seansi salvestamise kinnitust.
 
 ## 3. Leia õige kuu deklaratsioon
 
@@ -52,7 +54,28 @@ Alusta dividendi väljamakse kuust. Näiteks juunis makstud dividendi puhul ava 
 | Saaja ja talle tehtud väljamakse          | e-MTA-s vorm INF 1                                                                |
 | Millise kohustuse katteks pangamakse läks | e-MTA-s ettemaksukonto tehingud ja nõuded                                         |
 
-Käsurealt näeb neist ainult koondvormi. Kood 114 üksi ei näita, kas konkreetsele dividendile rakendati maksuvabastust või kuidas pangamakse jaotati. Vaata ka [MTA juhendit dividendi maksustamise kohta](https://emta.ee/ariklient/maksud-ja-tasumine/tulumaks-ja-sotsiaalmaks/deklaratsiooni-tsd-esitamine/dividendi-maksustamine).
+Kontrolli enne lisa avamist sama tunnusega koondvormi.
+
+```sh
+./emta tsd annex7 123456
+./emta tsd inf1 123456
+```
+
+Need katselised käsud kasutavad vaid sama deklaratsiooni üheselt tuvastatavat vaatamislinki. Kui linki ei leita, salvesta e-MTA-st vastav tabel. Allolevad käsud töötavad ka ilma sisselogimiseta. Kontrolli failis ettevõtet ja perioodi.
+
+```sh
+./emta tsd annex7 --file lisa7.html
+./emta tsd inf1 --file inf1.csv --json
+./emta prepayment --file konto.csv --from 2026-07-01 --to 2026-10-31
+```
+
+Sobib UTF-8 CSV või HTML-tabel kuni 32 MiB. Kõik kolm käsku toetavad valikut `--json`. Failivorminguid on testitud näidisandmetega. Võrdle väljundit originaaliga.
+
+- Lisa 7 real peavad olema kood ja summa. Kirjeldus võib asuda enne või pärast koodi. Mitmemõõtmelisi tabeleid käsk ei loe.
+- INF 1 tabeli päis võib olla näiteks `13000;13020;13050;13060`. Tunnuste veerud on maskeeritud. Nimed ja summad jäävad nähtavaks.
+- Ettemaksukonto tabeli päis võib olla näiteks `Kuupäev;Summa;Kande liik;Selgitus`. Kuupäevafilter hõlmab mõlemat piiri. Liik `unknown` tähendab, et rea põhjal ei saa eristada laekumist kohustuse katmisest. Väljund sisaldab ka algseid veerge.
+
+Kood 114 üksi ei näita, kas konkreetsele dividendile rakendati maksuvabastust või kuidas pangamakse jaotati. Vaata ka [MTA juhendit dividendi maksustamise kohta](https://emta.ee/ariklient/maksud-ja-tasumine/tulumaks-ja-sotsiaalmaks/deklaratsiooni-tsd-esitamine/dividendi-maksustamine).
 
 ## 5. Eemalda kohalik seanss
 

@@ -84,7 +84,7 @@ go install github.com/stefanoamorelli/estonia-ai-kit/cli/lhv@latest
 **EMTA** (Tax & Customs):
 
 ```bash
-emta login                     # Login via Smart-ID QR code
+emta login --qr-window         # Rotating Smart-ID QR in the local browser
 emta tsd list                  # List your TSD declarations
 emta tsd show 123456           # Replace 123456 with the ID from the list
 emta logout                    # Remove the local session

@@ -111,6 +111,12 @@ func loadSession() (*auth.Session, error) {
 	}
 	session := auth.LoginWithToken(sf.AccessToken, sf.SessionID)
 	session.PrincipalID = sf.PrincipalID
+	if sf.ApplicationID != "" {
+		session.ApplicationID = sf.ApplicationID
+	}
+	if sf.Role != "" {
+		session.Role = sf.Role
+	}
 
 	// Restore cookies into the jar, grouped by domain.
 	// Set all cookies with Path=/ so they're sent for all paths.
@@ -144,7 +150,7 @@ func newTable() table.Writer {
 }
 
 // promptPrincipal asks the user to select a principal from the list.
-func promptPrincipal(session *auth.Session) error {
+func promptPrincipal(session *auth.Session, company string) error {
 	client := api.NewClient(session)
 	principals, err := client.FetchPrincipals()
 	if err != nil {
@@ -153,6 +159,17 @@ func promptPrincipal(session *auth.Session) error {
 
 	if len(principals) == 0 {
 		return fmt.Errorf("no principals available for this account")
+	}
+
+	if company != "" {
+		for _, p := range principals {
+			if p.Type == "LEGAL" && p.Code == company {
+				session.PrincipalID = p.ID
+				fmt.Printf("Selected: %s (%s)\n", api.CleanCell(p.Name), company)
+				return nil
+			}
+		}
+		return fmt.Errorf("no represented company with this registry code")
 	}
 
 	if len(principals) == 1 {
@@ -193,25 +210,32 @@ func promptPrincipal(session *auth.Session) error {
 }
 
 func init() {
-	// login command
-	rootCmd.AddCommand(&cobra.Command{
+	var qrWindow bool
+	var company string
+	login := &cobra.Command{
 		Use:   "login",
 		Short: "Authenticate via Smart-ID QR code",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			session, err := auth.Login(auth.RenderQR)
+			var session *auth.Session
+			var err error
+			if qrWindow {
+				session, err = auth.LoginWindow()
+			} else {
+				session, err = auth.Login(auth.RenderQR)
+			}
 			if err != nil {
 				return fmt.Errorf("login failed: %w", err)
 			}
 
 			// Interactive principal selection
-			if err := promptPrincipal(session); err != nil {
+			if err := promptPrincipal(session, company); err != nil {
 				return fmt.Errorf("selecting principal: %w", err)
 			}
 
 			// Establish TSD session cookies while we have a live auth session
 			client := api.NewClient(session)
 			if err := client.SetupTSDSession(); err != nil {
-				fmt.Printf("Warning: could not pre-establish TSD session: %v\n", err)
+				return fmt.Errorf("TSD session not saved: %w", err)
 			}
 
 			if err := saveSession(session); err != nil {
@@ -223,7 +247,11 @@ func init() {
 			fmt.Println("Session stored in OS keychain.")
 			return nil
 		},
-	})
+	}
+	login.Args = cobra.NoArgs
+	login.Flags().BoolVar(&qrWindow, "qr-window", false, "Open a rotating QR in the local default browser instead of printing it")
+	login.Flags().StringVar(&company, "company", "", "Select a represented company by registry code")
+	rootCmd.AddCommand(login)
 
 	// logout command
 	rootCmd.AddCommand(&cobra.Command{
@@ -338,6 +366,6 @@ func init() {
 		},
 	}
 
-	tsdCmd.AddCommand(tsdListCmd, tsdShowCmd)
+	tsdCmd.AddCommand(tsdListCmd, tsdShowCmd, annexCommand("annex7", "TSD annex 7"), annexCommand("inf1", "INF 1"))
 	rootCmd.AddCommand(tsdCmd)
 }

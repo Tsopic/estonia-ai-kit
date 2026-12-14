@@ -7,7 +7,7 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Binary at `./emta` (or
 ### Login (interactive, requires user to scan QR code)
 
 ```sh
-./emta login
+./emta login --qr-window
 ```
 
 Session is stored in the OS keychain (encrypted). Expires after ~30 minutes.
@@ -31,10 +31,10 @@ Session is stored in the OS keychain (encrypted). Expires after ~30 minutes.
 ./emta tsd show <declaration-id>
 ```
 
-Get the declaration ID from `tsd list`.
+Get the declaration ID from `tsd list`. Verify company, period and status before using that ID with `tsd annex7` or `tsd inf1`. Both accept `--file PATH` instead of an ID for local CSV or HTML tables. Use `prepayment --file PATH` for local statements. Check missing or unsupported data in the portal.
 
 ## Notes
 
-- Login is interactive (Smart-ID QR code) — ask the user to scan when running `login`
+- The rotating Smart-ID QR opens locally. Use `./emta login` for terminal display. Keep the QR and viewer URL private.
 - If you get "session expired", the user needs to run `login` again
 - Do not hardcode company/person names

@@ -9,10 +9,10 @@ The EMTA CLI uses Smart-ID QR code authentication. Sessions expire after ~30 min
 If a command fails with "session expired" or similar, the user needs to re-authenticate:
 
 ```bash
-emta login
+emta login --qr-window
 ```
 
-Login is interactive. A QR code will be displayed in the terminal. Tell the user to scan it with their Smart-ID app. If several principals are available, the user selects a company or person. A single principal is selected automatically.
+Login is interactive. Use the rotating QR in the local browser or run `emta login` in a private terminal. Never paste the QR, viewer URL or session in chat. Tell the user to scan it with their Smart-ID app. If several principals are available, the user selects a company or person. A single principal is selected automatically.
 
 To remove the saved local session:
 
@@ -37,7 +37,11 @@ emta tsd show <declaration-id>
 
 Use the ID of the applicable submitted version from `tsd list`. Verify the represented person, period and status. Stop on setup warnings or missing or conflicting identity details.
 
-The CLI only reads the list and summary. Check annex 7, INF 1 and prepayment transactions in e-MTA. Treat missing data as unknown. Do not infer a zero amount or a missing filing from incomplete HTML output.
+### Review dividend payments and prepayment statements
+
+After verifying the summary, use `emta tsd annex7 <declaration-id>` and `emta tsd inf1 <declaration-id>`. Each requires a unique supported view link. Alternatively supply `--file PATH` in place of the ID. Run `emta prepayment --file PATH` on a local UTF-8 CSV or HTML statement. All three commands support `--json`. Keep output private, including recipient names and statement details.
+
+Verify each table against e-MTA. Treat missing data as unknown. Do not infer a zero amount or a missing filing from incomplete HTML output.
 
 ## Important
 

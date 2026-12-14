@@ -291,7 +291,7 @@ func Login(renderQR func(deviceLink string) error) (*Session, error) {
 		}
 
 		if poll.Error != "" {
-			return nil, fmt.Errorf("Smart-ID error: %s - %s", poll.Error, poll.Message)
+			return nil, fmt.Errorf("Smart-ID authentication refused or cancelled")
 		}
 
 		switch poll.Status {
@@ -368,7 +368,7 @@ func doPoll(client *http.Client) (*pollResponse, error) {
 
 	var poll pollResponse
 	if err := json.Unmarshal(data, &poll); err != nil {
-		return nil, fmt.Errorf("parsing poll response: %w (body: %s)", err, string(data))
+		return nil, fmt.Errorf("invalid Smart-ID poll response")
 	}
 	return &poll, nil
 }
@@ -411,7 +411,7 @@ func getAccessToken(client *http.Client) (*Session, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("access token request failed (%d): %s", resp.StatusCode, string(data))
+		return nil, fmt.Errorf("access token request failed (%d)", resp.StatusCode)
 	}
 
 	var tokenResp accessTokenResp
