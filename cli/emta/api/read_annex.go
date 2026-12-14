@@ -53,6 +53,14 @@ func annexURL(body []byte, summaryURL, id, kind string) (string, error) {
 }
 
 func (c *Client) GetAnnex(id, kind string) ([][]string, error) {
+	data, err := c.annexBody(id, kind)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnnex(data, kind)
+}
+
+func (c *Client) annexBody(id, kind string) ([]byte, error) {
 	if !declarationIDPattern.MatchString(id) || annexPath[kind] == nil {
 		return nil, errors.New("use a numeric declaration ID and a supported annex")
 	}
@@ -83,5 +91,5 @@ func (c *Client) GetAnnex(id, kind string) ([][]string, error) {
 	if err != nil || child != parent {
 		return nil, errors.New("annex identity, period, status or currency differs from summary")
 	}
-	return ParseAnnex(data, kind)
+	return data, nil
 }

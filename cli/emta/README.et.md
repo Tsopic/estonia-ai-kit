@@ -1,6 +1,6 @@
 # Kuidas kontrollida TSD-d ja ettemaksukontot e-MTA käsureatööriistaga
 
-`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Ettemaksukonto jaoks on vaja kohalikku väljavõtet. Selle versiooniga ei saa deklaratsioone muuta ega esitada. Tööriist loeb e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
+`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Ettemaksukonto jaoks on vaja kohalikku väljavõtet. Välja maksmata jäänud dividendi kohta saab luua paranduse mustandi. CLI ei allkirjasta ega esita deklaratsiooni. Tööriist loeb e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
 
 ## 1. Ehita tööriist
 
@@ -83,7 +83,28 @@ Sobib UTF-8 CSV või HTML-tabel kuni 32 MiB. Kõik kolm käsku toetavad valikut 
 
 Kood 114 üksi ei näita, kas konkreetsele dividendile rakendati maksuvabastust või kuidas pangamakse jaotati. Vaata ka [MTA juhendit dividendi maksustamise kohta](https://emta.ee/ariklient/maksud-ja-tasumine/tulumaks-ja-sotsiaalmaks/deklaratsiooni-tsd-esitamine/dividendi-maksustamine).
 
-## 5. Eemalda kohalik seanss
+## 5. Valmista ette dividendiparandus
+
+Käsk toetab eestikeelses e-MTA-s perioode alates 2025. aastast. INF 1 vormil peab olema üks Eesti residendist füüsiline isik ja üks maksustatav dividend (DK). Kontrolli pangakontosid ja muid arveldusi. Küsi omanikult kinnitust, et kogu väljamakse jäi sel kuul tegemata nii rahas, muus varas kui ka tasaarvestusena.
+
+Asenda näidisandmed tegelike väärtustega. Käivita esmalt eelvaade ja kontrolli maksusummasid. Valik `--create-draft` loob e-MTA-s esitatud deklaratsiooni koopia põhjusega „Väljamakset tegelikult ei toimunud“ (VET).
+
+```sh
+set -- tsd prepare-dividend-correction 123456 --company 12345678 --period 2026-02 --amount 1234.56
+./emta "$@"
+./emta "$@" --create-draft --confirm-no-payout
+```
+
+Kasuta numbri `234567` asemel vastuses olevat tunnust `draft_id`. Esimene käsk võrdleb koopiat algse deklaratsiooniga. Teine tühjendab lisa 7 koodi 7008, eemaldab vormilt INF 1 sama väljamakse ja käivitab e-MTA kontrolli. Kui e-MTA loeb alles jäänud tühja INF 1 vormi veaks, eemaldab käsk selle ja kordab kontrolli.
+
+```sh
+./emta "$@" --draft-id 234567
+./emta "$@" --draft-id 234567 --update-draft --confirm-no-payout
+```
+
+Muudatused salvestuvad mitmes etapis. Tõrke korral vaata enne jätkamist olemasolev mustand e-MTA-s üle. Juba muudetud mustandi kontrollimiseks kasuta valiku `--update-draft` asemel `--check-draft`. Mõlemad käivitavad toimingu e-MTA-s. Olek `draft_verified_not_submitted` tähendab, et kontrollitud mustand on esitamata. Vaata muud lisad enne eraldi esitamist üle. Paranduse jõustumiseni kehtib algne deklaratsioon.
+
+## 6. Eemalda kohalik seanss
 
 ```sh
 ./emta logout

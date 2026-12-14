@@ -35,6 +35,10 @@ Session is stored in the OS keychain (encrypted). Expires after ~30 minutes.
 
 Use `--company` with the verified registry code for each online read. Get the declaration ID from `tsd list`. Verify company, period and status before using that ID with `tsd annex7` or `tsd inf1`. Both accept `--file PATH` instead of an ID for local CSV or HTML tables. Use `prepayment --file PATH` for local statements. Check missing or unsupported data in the portal.
 
+### Prepare a correction
+
+Follow the [draft procedure](../../plugins/emta/skills/emta/SKILL.md#prepare-a-dividend-correction) for a single DK dividend that was never paid. Start with a preview. Every draft operation requires explicit authorization. Never sign or file.
+
 ## Notes
 
 - The rotating Smart-ID QR opens locally. Use `./emta login` for terminal display. Keep the QR and viewer URL private.

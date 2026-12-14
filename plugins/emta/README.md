@@ -1,6 +1,6 @@
 # EMTA Plugin for Claude Code
 
-Claude Code plugin for interacting with the Estonian Tax and Customs Board (EMTA). Authenticate via Smart-ID QR code, list and view TSD (Income and Social Tax Return) declarations.
+Claude Code plugin for interacting with the Estonian Tax and Customs Board (EMTA). Authenticate via Smart-ID QR code, list and view TSD (Income and Social Tax Return) declarations and prepare a [dividend correction draft](../../cli/emta/README.md#prepare-a-dividend-correction-in-e-mta) with explicit approval. The CLI cannot submit returns.
 
 > [!IMPORTANT]
 > This plugin is experimental and not affiliated with the Estonian Tax and Customs Board (EMTA) or any Estonian government institution. It requires the emta binary to be built and available on your PATH.

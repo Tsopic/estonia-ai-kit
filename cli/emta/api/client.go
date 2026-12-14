@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/net/html"
+
 	"github.com/stefanoamorelli/estonia-ai-kit/cli/emta/auth"
 )
 
@@ -260,62 +262,57 @@ func (c *Client) GetTSDList(year string) (*TSDListResult, error) {
 	return parseTSDList(string(body), c.session.CompanyCode)
 }
 
-func parseTSDList(html string, company string) (*TSDListResult, error) {
-	result := &TSDListResult{}
+func declarationCells(row *html.Node) []string {
+	var cells []string
+	for child := row.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == html.ElementNode && child.Data == "td" {
+			cells = append(cells, nodeText(child))
+		}
+	}
+	return cells
+}
 
-	id, err := readIdentity(html)
+func parseTSDList(page string, company string) (*TSDListResult, error) {
+	id, err := readIdentity(page)
 	if err != nil {
 		return nil, err
 	}
 	if err := id.checkCompany(company); err != nil {
 		return nil, err
 	}
-	result.Person = id.displayName()
-
-	// Find the table body
-	tbodyStart := strings.Index(html, "<tbody>")
-	tbodyEnd := strings.Index(html, "</tbody>")
-	if tbodyStart < 0 || tbodyEnd < tbodyStart {
+	result := &TSDListResult{Person: id.displayName()}
+	doc, err := html.Parse(strings.NewReader(page))
+	if err != nil || !strings.Contains(page, "<tbody") {
 		return nil, fmt.Errorf("unrecognized TSD list. Check the portal")
 	}
-	tbody := html[tbodyStart:tbodyEnd]
-
-	// Split by <tr> to get rows
-	rows := strings.Split(tbody, "<tr>")
-
-	for _, row := range rows {
-		if !strings.Contains(row, "<td>") {
+	showRe := regexp.MustCompile(`^/tsd2/client/declaration/([0-9]+)/summary/show/$`)
+	for row := range doc.Descendants() {
+		if row.Type != html.ElementNode || row.Data != "tr" {
 			continue
 		}
-
-		decl := TSDDeclaration{}
-
-		// Extract all <div> contents from <td> elements
-		divRe := regexp.MustCompile(`<div[^>]*>\s*(.*?)\s*</div>`)
-		divMatches := divRe.FindAllStringSubmatch(row, -1)
-
-		if len(divMatches) >= 8 {
-			decl.RegNo = strings.TrimSpace(divMatches[0][1])
-			decl.Form = strings.TrimSpace(divMatches[1][1])
-			decl.SubmissionDate = strings.TrimSpace(divMatches[2][1])
-			decl.Year = strings.TrimSpace(divMatches[3][1])
-			decl.Month = strings.TrimSpace(divMatches[4][1])
-			// divMatches[5] is Bankr.exists (empty)
-			decl.Status = strings.TrimSpace(divMatches[6][1])
-			decl.Method = strings.TrimSpace(divMatches[7][1])
-			if len(divMatches) >= 9 {
-				decl.ModifiedBy = strings.TrimSpace(divMatches[8][1])
+		// Drafts omit the date wrapper and have no registration number.
+		// Use cell positions so the month and status cannot shift.
+		cells := declarationCells(row)
+		if len(cells) < 8 || cells[1] != "TSD" {
+			continue
+		}
+		decl := TSDDeclaration{RegNo: cells[0], Form: cells[1], SubmissionDate: cells[2],
+			Year: cells[3], Month: cells[4], Status: cells[6], Method: cells[7]}
+		if len(cells) > 8 {
+			decl.ModifiedBy = cells[8]
+		}
+		for link := range row.Descendants() {
+			if link.Data != "a" {
+				continue
+			}
+			if m := showRe.FindStringSubmatch(attribute(link, "href")); m != nil {
+				if decl.DeclarationID != "" && decl.DeclarationID != m[1] {
+					return nil, fmt.Errorf("ambiguous TSD list row")
+				}
+				decl.DeclarationID, decl.ShowURL = m[1], m[0]
 			}
 		}
-
-		// Extract declaration ID from the show link
-		showRe := regexp.MustCompile(`href="/tsd2/client/declaration/(\d+)/summary/show/"`)
-		if m := showRe.FindStringSubmatch(row); m != nil {
-			decl.DeclarationID = m[1]
-			decl.ShowURL = "/tsd2/client/declaration/" + m[1] + "/summary/show/"
-		}
-
-		if decl.RegNo != "" {
+		if decl.RegNo != "" || decl.DeclarationID != "" {
 			result.Declarations = append(result.Declarations, decl)
 		}
 	}

@@ -18,7 +18,7 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 
 [Tsopic/estonia-ai-kit](https://github.com/Tsopic/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
 
-The CLI lists declarations, reads TSD summaries and supports selected annex tables and local prepayment statements. It cannot change or file returns. Selecting the represented person changes the portal session.
+The CLI lists declarations, reads TSD summaries and supports selected annex tables and local prepayment statements. It can also prepare an unsubmitted correction for one dividend that was never paid. It cannot sign or file a return. Selecting the represented person changes the portal session.
 
 ## Prerequisites
 
@@ -95,6 +95,27 @@ Check the summary first. Online annex commands follow a unique supported view li
 - Annex 7 supports scalar code and amount rows with an optional description before or after the code.
 - INF 1 accepts headers such as `13000;13020;13050;13060`. Identifier columns are masked. Names and payment amounts remain sensitive.
 - Prepayment accepts headers such as `Date;Amount;Type;Description`. Dates are inclusive. The output retains source columns. A transaction with insufficient evidence of inflow or settlement is marked `unknown`.
+
+### Prepare a dividend correction in e-MTA
+
+Use the Estonian portal for a payment month from 2025 onward. This workflow supports one domestic individual with a single taxable DK dividend on INF 1. Confirm that the entire reported amount was never paid in cash or in kind, including by offset. Check the original return, bank records and any other settlement first. A later payment belongs in its actual month.
+
+Replace the sample values. Run the preview alone and review the reported tax and total before requesting a copy. Creating the copy writes to e-MTA with reason VET, “Väljamakset tegelikult ei toimunud”.
+
+```sh
+set -- tsd prepare-dividend-correction 123456 --company 12345678 --period 2026-02 --amount 1234.56
+./emta "$@"
+./emta "$@" --create-draft --confirm-no-payout
+```
+
+Replace `234567` with the returned `draft_id`. Inspect the unmodified copy first. The update clears annex 7 code 7008, removes the matching INF 1 row and runs the portal check. If e-MTA rejects the remaining empty INF 1, the command removes that empty form and checks again.
+
+```sh
+./emta "$@" --draft-id 234567
+./emta "$@" --draft-id 234567 --update-draft --confirm-no-payout
+```
+
+These requests are separate. On failure check the existing draft in e-MTA before retrying. To repeat validation on an updated copy use `--check-draft` instead of `--update-draft`. Both run a portal action. A result of `draft_verified_not_submitted` means the checked copy remains open. Review the other annexes in e-MTA before filing separately. The original remains in force until the correction takes effect.
 
 ## Check the build without signing in
 
