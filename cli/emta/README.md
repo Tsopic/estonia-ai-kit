@@ -1,5 +1,7 @@
 # EMTA CLI
 
+[Eestikeelne juhend TSD ja dividendide kontrollimiseks](./README.et.md)
+
 CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smart-ID QR code and provides access to TSD (Income and Social Tax Return) declarations.
 
 > [!IMPORTANT]
@@ -12,29 +14,34 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 > - [OWASP Agentic AI Threats and Mitigations](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/)
 > - [MCP Security: Tool Poisoning Attacks (Invariant Labs)](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)
 
+## About this fork
+
+[Tsopic/estonia-ai-kit](https://github.com/Tsopic/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
+
+The CLI lists declarations and reads TSD summaries. It has no commands to change or file returns, read annex 7 or INF 1, or inspect the prepayment account. Selecting the represented person changes the portal session.
+
 ## Prerequisites
 
-- [Go 1.21+](https://go.dev/dl/)
-- Smart-ID account linked to your Estonian ID
+- [Go 1.25.5+](https://go.dev/dl/)
+- Smart-ID account and permission to view the intended taxpayer’s TSD declarations
+- An available OS keychain, such as an unlocked GNOME Keyring on Linux
 
-## Install
-
-```sh
-go install github.com/stefanoamorelli/estonia-ai-kit/cli/emta@latest
-```
-
-Or build from source:
+## Build this fork
 
 ```sh
-cd cli/emta
-go build -o emta .
+git clone https://github.com/Tsopic/estonia-ai-kit.git
+cd estonia-ai-kit/cli/emta
+go build -trimpath -o emta .
+./emta --help
 ```
+
+Run the examples from this directory. For a command on your PATH, run `go install .` here and add the Go binary directory to your PATH.
 
 ## Usage
 
 ### Login
 
-Authenticate via Smart-ID QR code. You'll be prompted to select a principal (company/person) after scanning.
+Authenticate via Smart-ID QR code. If several principals are available, select the company or person by name and registration code. A single principal is selected automatically. Stop on any principal or TSD setup warning, even if login reports success.
 
 ```sh
 ./emta login
@@ -42,7 +49,7 @@ Authenticate via Smart-ID QR code. You'll be prompted to select a principal (com
 
 Session is stored in the OS keychain (macOS Keychain, GNOME Keyring, Windows Credential Manager) and expires after ~30 minutes server-side.
 
-To clear the saved session:
+To remove the local session from the keychain, run the following command. This does not revoke the server session.
 
 ```sh
 ./emta logout
@@ -58,10 +65,22 @@ To clear the saved session:
 ### Show TSD Summary
 
 ```sh
-./emta tsd show <declaration-id>
+./emta tsd show 123456
 ```
 
-Get the declaration ID from `tsd list`.
+Replace `123456` with the ID of the current submitted version from `tsd list`. Verify the represented person, period and status in the output. If any of them is missing or unexpected, check the portal before using the data. HTML changes can produce an empty list or omit amounts. A missing row does not establish a zero balance.
+
+## Check the build without signing in
+
+```sh
+go mod verify
+go test -trimpath -count=1 ./...
+go vet ./...
+./emta tsd list --help
+./emta tsd show --help
+```
+
+These checks use local fixtures and help text. Live Smart-ID authentication and comparison with a filed return require an authorized user.
 
 ## How It Works
 

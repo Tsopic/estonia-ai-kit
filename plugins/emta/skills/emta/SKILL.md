@@ -12,9 +12,9 @@ If a command fails with "session expired" or similar, the user needs to re-authe
 emta login
 ```
 
-Login is interactive. A QR code will be displayed in the terminal. Tell the user to scan it with their Smart-ID app. After scanning, the user will be prompted to select a principal (company or person).
+Login is interactive. A QR code will be displayed in the terminal. Tell the user to scan it with their Smart-ID app. If several principals are available, the user selects a company or person. A single principal is selected automatically.
 
-To clear the session:
+To remove the saved local session:
 
 ```bash
 emta logout
@@ -29,13 +29,15 @@ emta tsd list              # current year
 emta tsd list --year 2025  # specific year
 ```
 
-### Show TSD declaration details
+### Show a TSD summary
 
 ```bash
 emta tsd show <declaration-id>
 ```
 
-Get the declaration ID from `tsd list`.
+Use the ID of the applicable submitted version from `tsd list`. Verify the represented person, period and status. Stop on setup warnings or missing or conflicting identity details.
+
+The CLI only reads the list and summary. Check annex 7, INF 1 and prepayment transactions in e-MTA. Treat missing data as unknown. Do not infer a zero amount or a missing filing from incomplete HTML output.
 
 ## Important
 

@@ -12,7 +12,7 @@
 ![](https://badge.mcpx.dev?type=server&features=resources,tools 'MCP server with features')
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Go](https://img.shields.io/badge/Go-1.21+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Go](https://img.shields.io/badge/Go-1.25.6+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-Ready-5E45CE?logo=anthropic&logoColor=white)](https://claude.ai)
 [![VS Code](https://img.shields.io/badge/VS_Code-Compatible-0098FF?logo=visualstudiocode&logoColor=white)](https://code.visualstudio.com/)
 [![Nx](https://img.shields.io/badge/Nx-Monorepo-143055?logo=nx&logoColor=white)](https://nx.dev)
@@ -22,6 +22,8 @@
 
 > [!NOTE]
 > This is a community-driven open source project and is not affiliated with, endorsed by, or connected to the Estonian government or any official Estonian institutions.
+
+**[e-MTA käsureatööriista eestikeelne juhend](./cli/emta/README.et.md)** · [EMTA CLI setup and fork details](./cli/emta/README.md)
 
 ## 🌍 The Estonian Digital Revolution
 
@@ -49,13 +51,13 @@ This toolkit covers **government services** (tax, business registry, legal data,
 
 ### 🏛️ Government Services
 
-| Package                                                   | Description                                   | Type        | Auth     | Status     |
-| --------------------------------------------------------- | --------------------------------------------- | ----------- | -------- | ---------- |
-| [`@estonia-ai-kit/rik-mcp-server`](./mcp/rik)             | Estonian Business Register (RIK)              | MCP Server  | None     | 🔶 WIP     |
-| [`@estonia-ai-kit/open-data-mcp-server`](./mcp/open-data) | Statistics Estonia / Open Data Portal         | MCP Server  | None     | 🔶 WIP     |
-| [`cli/emta`](./cli/emta)                                  | Tax & Customs Board (EMTA) - TSD declarations | CLI / Skill | Smart-ID | ✅ Working |
-| [`rag/riigiteataja`](./rag/riigiteataja)                  | Estonian Legal Document RAG pipeline          | RAG         | None     | 🔶 WIP     |
-| [`@estonia-ai-kit/shared`](./packages/shared)             | Shared utilities and types                    | Library     | -        | ✅ Ready   |
+| Package                                                   | Description                                   | Type        | Auth     | Status       |
+| --------------------------------------------------------- | --------------------------------------------- | ----------- | -------- | ------------ |
+| [`@estonia-ai-kit/rik-mcp-server`](./mcp/rik)             | Estonian Business Register (RIK)              | MCP Server  | None     | 🔶 WIP       |
+| [`@estonia-ai-kit/open-data-mcp-server`](./mcp/open-data) | Statistics Estonia / Open Data Portal         | MCP Server  | None     | 🔶 WIP       |
+| [`cli/emta`](./cli/emta)                                  | Tax & Customs Board (EMTA) - TSD declarations | CLI / Skill | Smart-ID | Experimental |
+| [`rag/riigiteataja`](./rag/riigiteataja)                  | Estonian Legal Document RAG pipeline          | RAG         | None     | 🔶 WIP       |
+| [`@estonia-ai-kit/shared`](./packages/shared)             | Shared utilities and types                    | Library     | -        | ✅ Ready     |
 
 ### 🏦 Private Sector Services
 
@@ -71,8 +73,9 @@ This toolkit covers **government services** (tax, business registry, legal data,
 ### CLI Tools / Skills
 
 ```bash
-# Install the EMTA CLI
-go install github.com/stefanoamorelli/estonia-ai-kit/cli/emta@latest
+# Install the EMTA CLI from this fork with Go 1.25.5 or later
+git clone https://github.com/Tsopic/estonia-ai-kit.git
+(cd estonia-ai-kit/cli/emta && go install .)
 
 # Install the LHV CLI
 go install github.com/stefanoamorelli/estonia-ai-kit/cli/lhv@latest
@@ -83,7 +86,8 @@ go install github.com/stefanoamorelli/estonia-ai-kit/cli/lhv@latest
 ```bash
 emta login                     # Login via Smart-ID QR code
 emta tsd list                  # List your TSD declarations
-emta tsd show <declaration-id> # Show declaration details
+emta tsd show 123456           # Replace 123456 with the ID from the list
+emta logout                    # Remove the local session
 ```
 
 **LHV Bank**:
@@ -128,7 +132,7 @@ This repository includes a [Claude Code plugin marketplace](https://docs.anthrop
 
 ```bash
 # Add the marketplace (one-time setup)
-/plugin marketplace add stefanoamorelli/estonia-ai-kit
+/plugin marketplace add Tsopic/estonia-ai-kit
 
 # Install a plugin (e.g., LHV Bank or EMTA)
 /plugin install lhv@estonia-ai-kit

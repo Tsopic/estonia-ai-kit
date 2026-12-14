@@ -7,24 +7,12 @@ Claude Code plugin for interacting with the Estonian Tax and Customs Board (EMTA
 
 ## Prerequisites
 
-Build the EMTA CLI from the [estonia-ai-kit](https://github.com/stefanoamorelli/estonia-ai-kit) repository:
-
-```bash
-# Option 1: go install
-go install github.com/stefanoamorelli/estonia-ai-kit/cli/emta@latest
-
-# Option 2: build from source
-git clone https://github.com/stefanoamorelli/estonia-ai-kit.git
-cd estonia-ai-kit/cli/emta
-go build -o emta .
-```
-
-Ensure the binary is on your PATH.
+Follow the [CLI setup instructions](../../cli/emta/README.md) to build the fork. Run `go install .` from `cli/emta` and check that `emta --help` works on your PATH.
 
 ## Install
 
 ```
-/plugin marketplace add stefanoamorelli/estonia-ai-kit
+/plugin marketplace add Tsopic/estonia-ai-kit
 /plugin install emta@estonia-ai-kit
 ```
 
