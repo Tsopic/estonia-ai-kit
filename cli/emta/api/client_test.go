@@ -73,3 +73,58 @@ func TestSetPrincipalTreatsConflictAsAlreadySelected(t *testing.T) {
 		t.Errorf("last call = %q, want TSD GET after a 409 principal PUT", last)
 	}
 }
+
+func TestDoGetFollowsSameHostAuthorizeRedirectWithoutBearer(t *testing.T) {
+	var seen []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if authHeader := r.Header.Get("Authorization"); authHeader != "" {
+			t.Errorf("unexpected Authorization header on %s: %q", r.URL.Path, authHeader)
+		}
+		seen = append(seen, r.URL.Path)
+		switch r.URL.Path {
+		case "/tsd2/client/declarations/":
+			if _, err := r.Cookie("tsd_ok"); err != nil {
+				http.Redirect(w, r, "/v1/authorize?next=tsd", http.StatusSeeOther)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("ok-tsd"))
+		case "/v1/authorize":
+			http.SetCookie(w, &http.Cookie{Name: "tsd_ok", Value: "1", Path: "/"})
+			http.Redirect(w, r, "/tsd2/client/declarations/", http.StatusFound)
+		case "/tsd2/client/bad-path":
+			http.Redirect(w, r, "/other", http.StatusFound)
+		case "/tsd2/client/bad-host":
+			http.Redirect(w, r, "https://example.invalid/tsd2/client/declarations/", http.StatusFound)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	jar, _ := cookiejar.New(nil)
+	c := NewClient(&auth.Session{
+		AccessToken: "secret-token",
+		PrincipalID: 42,
+		Client:      &http.Client{Jar: jar},
+	})
+	c.initialized = true
+
+	body, err := c.doGet(srv.URL + "/tsd2/client/declarations/")
+	if err != nil {
+		t.Fatalf("doGet through /v1/authorize failed: %v", err)
+	}
+	if string(body) != "ok-tsd" {
+		t.Fatalf("body = %q, want %q", string(body), "ok-tsd")
+	}
+	if got := strings.Join(seen, " -> "); got != "/tsd2/client/declarations/ -> /v1/authorize -> /tsd2/client/declarations/" {
+		t.Fatalf("redirect trace = %q", got)
+	}
+
+	if _, err := c.doGet(srv.URL + "/tsd2/client/bad-path"); err == nil {
+		t.Fatal("expected redirect to /other to be rejected")
+	}
+	if _, err := c.doGet(srv.URL + "/tsd2/client/bad-host"); err == nil {
+		t.Fatal("expected cross-host redirect to be rejected")
+	}
+}

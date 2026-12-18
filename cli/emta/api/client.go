@@ -198,7 +198,20 @@ func (c *Client) doGet(rawURL string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	resp, err := c.doAuthenticated(req)
+	client := *c.session.Client
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return fmt.Errorf("stopped after %d redirects", len(via))
+		}
+		if next.URL.Scheme != req.URL.Scheme || next.URL.Host != req.URL.Host {
+			return http.ErrUseLastResponse
+		}
+		if next.URL.Path == "/v1/authorize" || strings.HasPrefix(next.URL.Path, "/tsd2/") {
+			return nil
+		}
+		return http.ErrUseLastResponse
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("TSD read failed")
 	}
