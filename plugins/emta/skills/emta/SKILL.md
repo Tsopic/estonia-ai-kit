@@ -15,7 +15,7 @@ Use the intended company's verified eight-digit registry code and the payment ye
 emta tsd list --company "$REGISTRY" --year "$YEAR"
 ```
 
-Check the represented company in the result. A mismatch requires a new login for the intended company. A network or parsing error does not establish that the session expired. Sessions can expire after about 30 minutes. Use `emta logout` to remove the local session when requested.
+Check the represented company in the result. If a different company is saved, reuse the active Smart-ID session with `emta company use --company "$REGISTRY"`. Verify the returned company, then repeat the company-checked read. Use `emta company list --json` privately only when needed. Never print other companies to chat. A switch updates the shared portal session and saves the verified company to the OS keychain. Keep `--company` on financial commands. Never switch during another filing. If the switch is interrupted, verify the company again and check for a draft or receipt before any write. Sign in again if the session has expired. A network or parsing error does not establish that the session expired. Sessions can expire after about 30 minutes. Use `emta logout` to remove the local session when requested.
 
 ## Sign in with the user
 

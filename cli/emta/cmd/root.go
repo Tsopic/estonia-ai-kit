@@ -27,6 +27,23 @@ var rootCmd = &cobra.Command{
 }
 
 func Execute() error {
+	// The represented person is shared by every CLI process using this
+	// keychain login. Lock before loading it, through the final receipt.
+	var release func()
+	rootCmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
+		file, _ := cmd.Flags().GetString("file")
+		if cmd.CommandPath() == "emta inf14 check" || (file != "" && cmd.Parent() != nil && cmd.Parent().Name() != "inf14") {
+			return nil
+		}
+		var err error
+		release, err = lockSession()
+		return err
+	}
+	defer func() {
+		if release != nil {
+			release()
+		}
+	}()
 	return rootCmd.Execute()
 }
 
@@ -118,7 +135,7 @@ func loadSession() (*auth.Session, error) {
 	session.CompanyCode = sf.CompanyCode
 	if expectedCompany != "" {
 		if sf.CompanyCode != "" && expectedCompany != sf.CompanyCode {
-			return nil, fmt.Errorf("different saved company. Run emta login for the requested company")
+			return nil, fmt.Errorf(switchHint)
 		}
 		session.CompanyCode = expectedCompany
 	}

@@ -53,6 +53,20 @@ Choose one command. Run the window option on the computer where you can see the 
 
 Session is stored in the OS keychain (macOS Keychain, GNOME Keyring, Windows Credential Manager) and expires after ~30 minutes server-side.
 
+### Switch companies without another Smart-ID login
+
+```sh
+./emta company list --json
+./emta company use --company 12345678
+./emta inf14 status --company 12345678 --year 2026 --file annual.xml
+```
+
+Replace the example code and file with the intended company's details. The list includes represented Estonian companies only. Keep it private. The switch resolves a unique company from the current mandates and checks its registry code, legal type, country and internal identifier in the portal before updating the OS keychain. Use `--json` on either company command for structured output. An expired session still requires Smart-ID.
+
+One company is active at a time. Keep passing `--company` on financial commands to check the selected company. If a switch fails, the portal may have changed even though the saved selection stayed the same. Run `company use` again and verify the result before continuing. Never change companies in another tab or device during a filing. Local online commands share a session lock. If a crash leaves a **directory** named `emta-cli/session.lock` under the user cache, confirm that no CLI process is active before removing the empty directory. Leave a regular lock file in place. The separate INF 14 write lock still applies.
+
+### Logout
+
 To remove the local session from the keychain, run the following command. This does not revoke the server session.
 
 ```sh

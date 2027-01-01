@@ -126,6 +126,10 @@ func (c *Client) ensureSession() error {
 }
 
 func (c *Client) setPrincipalWithToken(principalID int) error {
+	return c.setPrincipalFrom(0, principalID)
+}
+
+func (c *Client) setPrincipalFrom(currentID, principalID int) error {
 	body, _ := json.Marshal(map[string]int{"principalPersonId": principalID})
 	req, err := http.NewRequest("PUT", baseURL+"/wfm-api/client/v1/principal", bytes.NewReader(body))
 	if err != nil {
@@ -134,16 +138,24 @@ func (c *Client) setPrincipalWithToken(principalID int) error {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/plain, */*")
 
+	if currentID > 0 {
+		req.Header.Set("X-Principal-Person-Id", strconv.Itoa(currentID))
+	}
 	resp, err := c.doAuthenticated(req)
 	if err != nil {
 		return fmt.Errorf("setting principal: %w", err)
 	}
-	io.ReadAll(resp.Body)
-	resp.Body.Close()
-
-	// 409 means the principal is already selected for this session.
-	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusConflict {
+	defer resp.Body.Close()
+	// A repeated selection may return 409. The company switch also checks
+	// the portal identity before it updates the local session.
+	if resp.StatusCode == http.StatusConflict {
+		return nil
+	}
+	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("setting principal failed: status %d", resp.StatusCode)
+	}
+	if currentID != 0 {
+		return c.finishCompanySwitch(resp.Body)
 	}
 	return nil
 }
@@ -158,12 +170,19 @@ func (c *Client) SetupTSDSession() error {
 // FetchPrincipals lists available principals using the customer portal's
 // access token. This can be called right after login, before TSD session setup.
 func (c *Client) FetchPrincipals() ([]Principal, error) {
+	return c.fetchPrincipalsFor(0)
+}
+
+func (c *Client) fetchPrincipalsFor(currentID int) ([]Principal, error) {
 	req, err := http.NewRequest("GET", baseURL+"/wfm-api/client/v1/principals", nil)
 	if err != nil {
 		return nil, fmt.Errorf("creating principals request: %w", err)
 	}
 	req.Header.Set("Accept", "application/json, text/plain, */*")
 
+	if currentID > 0 {
+		req.Header.Set("X-Principal-Person-Id", strconv.Itoa(currentID))
+	}
 	resp, err := c.doAuthenticated(req)
 	if err != nil {
 		return nil, fmt.Errorf("listing principals: %w", err)

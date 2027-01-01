@@ -48,7 +48,7 @@ func newINF14Command() *cobra.Command {
 				return e
 			}
 			if s.CompanyCode != company {
-				return errors.New("different saved company. Run emta login for the requested company")
+				return errors.New(switchHint)
 			}
 			client := api.NewClient(s)
 			var result api.INF14Status
