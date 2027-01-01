@@ -1,3 +1,4 @@
+import { readCard, company } from '../annual/register.js';
 import { RIKApiClient } from '../clients/rik-client.js';
 import { RIKOpenDataClient } from '../clients/rik-open-data-client.js';
 import { CompanySearchParams } from '../types/index.js';
@@ -46,22 +47,21 @@ export class CompanyHandlers {
   }
 
   async getAnnualReports(registryCode: string) {
-    if ('getAnnualReports' in this.client) {
-      const reports = await this.client.getAnnualReports(registryCode);
-      return {
-        success: true,
-        registry_code: registryCode,
-        count: reports.length,
-        reports,
-      };
-    } else {
-      return {
-        success: false,
-        registry_code: registryCode,
-        message: 'Annual reports data not available in open data files. Please use the web portal.',
-        portal_url: `https://ariregister.rik.ee/eng/company/${registryCode}/annual_reports`,
-      };
-    }
+    if (!company.safeParse(registryCode).success) throw new Error('Invalid registry code');
+    const card = await readCard(registryCode);
+    return {
+      success: true,
+      registry_code: registryCode,
+      count: card.reports.length,
+      source: card.source,
+      checkedAt: card.checkedAt,
+      reports: card.reports.map(row => ({
+        ...row,
+        year: Number(row.end.slice(0, 4)),
+        submitted_date: row.submittedOn,
+        status: row.state,
+      })),
+    };
   }
 
   async checkTaxDebt(registryCode: string) {

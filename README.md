@@ -25,6 +25,8 @@
 
 **[e-MTA käsureatööriista eestikeelne juhend](./cli/emta/README.et.md)** · [EMTA CLI setup and fork details](./cli/emta/README.md)
 
+**[Majandusaasta aruande CLI ja MCP](./mcp/rik/ANNUAL.md)** · Check live filing status and prepare a micro report without the SQLite download.
+
 ## 🌍 The Estonian Digital Revolution
 
 Picture this: A country where 99% of government services are online. Where you can establish a company in 18 minutes. Where blockchain secures healthcare records, and every citizen has a digital identity that works seamlessly across all services. This isn't science fiction—this is Estonia today.

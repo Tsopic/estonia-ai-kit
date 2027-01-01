@@ -1,3 +1,4 @@
+import { annualTools, runAnnual, safeError } from './annual/tools.js';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -10,7 +11,7 @@ export class RIKMCPServer {
   private rikClient: RIKClient;
   private companyHandlers: CompanyHandlers;
 
-  constructor() {
+  constructor(private readonly annualOnly = false) {
     this.server = new Server(
       {
         name: 'rik-mcp-server',
@@ -30,11 +31,24 @@ export class RIKMCPServer {
 
   private setupHandlers() {
     this.server.setRequestHandler(ListToolsRequestSchema, async () => ({
-      tools: rikTools,
+      tools: this.annualOnly ? annualTools : [...rikTools, ...annualTools],
     }));
 
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const { name, arguments: args = {} } = request.params;
+
+      if (annualTools.some((tool) => tool.name === name)) {
+        try {
+          const value = await runAnnual(name, args);
+          return { content: [{ type: 'text', text: JSON.stringify(value) }] };
+        } catch (e) {
+          return { isError: true, content: [{ type: 'text', text: safeError(e) }] };
+        }
+      }
+
+      if (this.annualOnly) {
+        return { isError: true, content: [{ type: 'text', text: 'Unknown annual report tool' }] };
+      }
 
       try {
         let result: any;
