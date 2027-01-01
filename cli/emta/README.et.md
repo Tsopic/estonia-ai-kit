@@ -1,6 +1,6 @@
-# Kuidas kontrollida TSD-d ja ettemaksukontot e-MTA käsureatööriistaga
+# Kuidas kontrollida TSD-d, saldosid ja ettemaksukontot e-MTA käsureatööriistaga
 
-`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Ettemaksukonto jaoks on vaja kohalikku väljavõtet. Välja maksmata jäänud dividendi kohta saab luua paranduse mustandi. CLI ei allkirjasta ega esita deklaratsiooni. Tööriist loeb e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
+`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Saldosid saad vaadata valitud kuupäeva seisuga ja nõuete koondsummasid tänase seisuga. Ettemaksukonto väljavõtte saad küsida e-MTA-st või lugeda kohalikust failist. Välja maksmata jäänud dividendi kohta saab luua paranduse mustandi. CLI ei allkirjasta ega esita deklaratsiooni. TSD andmete jaoks loeb tööriist e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
 
 ## 1. Ehita tööriist
 
@@ -13,7 +13,7 @@ go build -trimpath -o emta .
 ./emta --help
 ```
 
-Abitekstis peaksid nägema käske `login`, `logout`, `tsd` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
+Abitekstis peaksid nägema käske `login`, `logout`, `tsd`, `balance`, `claims` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
 
 ## 2. Logi sisse ja vali ettevõte
 
@@ -83,7 +83,37 @@ Sobib UTF-8 CSV või HTML-tabel kuni 32 MiB. Kõik kolm käsku toetavad valikut 
 
 Kood 114 üksi ei näita, kas konkreetsele dividendile rakendati maksuvabastust või kuidas pangamakse jaotati. Vaata ka [MTA juhendit dividendi maksustamise kohta](https://emta.ee/ariklient/maksud-ja-tasumine/tulumaks-ja-sotsiaalmaks/deklaratsiooni-tsd-esitamine/dividendi-maksustamine).
 
-## 5. Valmista ette dividendiparandus
+## 5. Vaata saldosid ja nõudeid
+
+Kasuta sama ettevõtte salvestatud Smart-ID seanssi. Asenda näidiskood ettevõtte registrikoodiga. Käsud kontrollivad esindatavat ja loevad e-MTA andmeid neid muutmata.
+
+```sh
+./emta balance --company 12345678 --as-of 2026-12-31
+./emta balance --company 12345678 --as-of 2026-12-31 --basis mta --json
+./emta claims --company 12345678 --json
+```
+
+Käsk `balance` loeb e-MTA saldopäringu valitud kuupäeva seisuga. Tulemus sisaldab ettemaksukontode saldosid kontoliikide kaupa ning nõudeid koos kogusummaga. Vaikimisi kasutatakse tekkepõhist vaadet (`--basis accrual`), kus intress kuvatakse eraldi. Valik `--basis mta` kasutab Maksu- ja Tolliameti aruandekuu sulgemise järgset vaadet ega kuva eraldi intressisummat. Saldopäring ei ole allkirjastatud tõend.
+
+Aasta lõpu võrdluseks vali majandusaasta viimane päev. Tekkepõhine päring arvestab ka hilisemaid parandusi, mis puudutavad varasemat perioodi. MTA aruandekuu vaates kajastuvad pärast kuu sulgemist tehtud parandused esimeses avatud perioodis. Kui deklaratsioone hiljem parandatakse, korda enne aastaaruande kinnitamist tekkepõhist päringut.
+
+Käsk `claims` näitab e-MTA töölaua ametlikke koondsummasid tänase seisuga, sealhulgas saabunud ja tulevase tähtpäevaga nõudeid ning intressi. See ei näita varasema kuupäeva seisu. Ära kasuta seda käsu `balance` kuupäeva nõuete saldo tõendamiseks.
+
+## 6. Küsi ettemaksukonto väljavõte
+
+```sh
+./emta prepayment --company 12345678 --from 2026-07-01 --to 2026-10-31
+./emta prepayment --company 12345678 --from 2026-07-01 --to 2026-10-31 --account R --json
+./emta prepayment --company 12345678 --from 2026-07-01 --to 2026-10-31 --account E --pdf valjavote.pdf
+```
+
+Käsk loeb valitud kontoliigi väljavõtte e-MTA-st. Kuupäevavahemik hõlmab mõlemat piiri. Vaikimisi küsitakse ettemaksukonto (`E`) väljavõtet. Riigilõivu ja tagatise konto jaoks kasuta `--account R`. Teiste kontoliikide koodid leiad käsu `balance` tulemusest.
+
+Valik `--json` tagastab andmed JSON-vormingus. Valik `--pdf UUSFAIL` salvestab e-MTA-st saadud PDF-i uude kohalikku faili. Olemasolevat faili üle ei kirjutata. Vali kas `--json` või `--pdf`. Need käsud ei muuda portaalis andmeid.
+
+Kohaliku väljavõtte lugemiseks kasuta endiselt valikut `--file`. See töötab ilma sisselogimiseta ning seda ei saa kombineerida valikutega `--company`, `--account` ega `--pdf`. Kontrolli ettevõtet ja kuupäevi algsest failist.
+
+## 7. Valmista ette dividendiparandus
 
 Käsk toetab eestikeelses e-MTA-s perioode alates 2025. aastast. INF 1 vormil peab olema üks Eesti residendist füüsiline isik ja üks maksustatav dividend (DK). Kontrolli pangakontosid ja muid arveldusi. Küsi omanikult kinnitust, et kogu väljamakse jäi sel kuul tegemata nii rahas, muus varas kui ka tasaarvestusena.
 
@@ -104,7 +134,7 @@ Kasuta numbri `234567` asemel vastuses olevat tunnust `draft_id`. Esimene käsk 
 
 Muudatused salvestuvad mitmes etapis. Tõrke korral vaata enne jätkamist olemasolev mustand e-MTA-s üle. Juba muudetud mustandi kontrollimiseks kasuta valiku `--update-draft` asemel `--check-draft`. Mõlemad käivitavad toimingu e-MTA-s. Olek `draft_verified_not_submitted` tähendab, et kontrollitud mustand on esitamata. Vaata muud lisad enne eraldi esitamist üle. Paranduse jõustumiseni kehtib algne deklaratsioon.
 
-## 6. Eemalda kohalik seanss
+## 8. Eemalda kohalik seanss
 
 ```sh
 ./emta logout

@@ -1,8 +1,8 @@
 # EMTA CLI
 
-[Eestikeelne juhend TSD ja dividendide kontrollimiseks](./README.et.md)
+[Eestikeelne juhend TSD, saldode ja ettemaksukonto kontrollimiseks](./README.et.md)
 
-CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smart-ID QR code and provides access to TSD (Income and Social Tax Return) declarations.
+CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smart-ID QR code and reads TSD declarations, dated balances, current claims and prepayment statements.
 
 > [!IMPORTANT]
 > **Unofficial, open source & experimental.** This is a community-driven project, part of [Estonia AI Kit](https://github.com/stefanoamorelli/estonia-ai-kit). It is not affiliated with, endorsed by, or connected to the Estonian Tax and Customs Board (EMTA) or any Estonian government institution. It relies on undocumented web interfaces (HTML parsing, internal redirect chains) that **can break at any time** without notice. Sessions expire after ~30 minutes. Use at your own risk. The authors accept no liability for any issues arising from its use.
@@ -18,7 +18,7 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 
 [Tsopic/estonia-ai-kit](https://github.com/Tsopic/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
 
-The CLI lists declarations, reads TSD summaries and supports selected annex tables and local prepayment statements. It can also prepare an unsubmitted correction for one dividend that was never paid. It cannot sign or file a return. Selecting the represented person changes the portal session.
+The CLI lists declarations, reads TSD summaries and supports selected annex tables, dated balances, current claims and online or local prepayment statements. It can also prepare an unsubmitted correction for one dividend that was never paid. It cannot sign or file a return. Selecting the represented person changes the portal session.
 
 ## Prerequisites
 
@@ -80,6 +80,32 @@ Company logins retain the selected Estonian registry code in the keychain. Use `
 
 Replace `123456` with the ID of the current submitted version from `tsd list`. Verify the represented person, period and status in the output. If any of them is missing or unexpected, check the portal before using the data. HTML changes can produce an empty list or omit amounts. A missing row does not establish a zero balance.
 
+### Dated balances and current claims
+
+Reuse a saved Smart-ID session for the intended company. Replace `12345678` with its registry code. These commands verify the represented company and only read portal data.
+
+```sh
+./emta balance --company 12345678 --as-of 2026-12-31
+./emta balance --company 12345678 --as-of 2026-12-31 --basis mta --json
+./emta claims --company 12345678 --json
+```
+
+`balance` reads e-MTA Saldopäringud for the requested date. It includes prepayment balances by account type, claims and their total. The default `--basis accrual` includes interest separately. `--basis mta` uses the e-MTA closure view and does not include that separate interest figure. The query does not issue a signed certificate.
+
+For year-end reconciliation use the last day of the financial year. Accrual includes subsequent corrections to earlier periods. The MTA view assigns changes made after monthly close to the first open period. Repeat the accrual query if earlier declarations change before the annual report is approved.
+
+`claims` reads today's official dashboard totals, including due and future claims and interest. It is not a historical snapshot. Do not use it to establish the claims balance on the date passed to `balance`.
+
+### Online prepayment statements
+
+```sh
+./emta prepayment --company 12345678 --from 2026-07-01 --to 2026-10-31
+./emta prepayment --company 12345678 --from 2026-07-01 --to 2026-10-31 --account R --json
+./emta prepayment --company 12345678 --from 2026-07-01 --to 2026-10-31 --account E --pdf statement.pdf
+```
+
+The online statement reads the selected account type for the inclusive date range. The default `E` selects the prepayment account. Use `--account R` for the state fee and security account, or select another code listed by `balance`. `--json` returns structured data. `--pdf NEWPATH` saves the portal's PDF to a new local file and refuses to overwrite an existing file. Choose either `--json` or `--pdf`. These commands do not change portal data.
+
 ### Annex 7, INF 1 and prepayment transactions
 
 ```sh
@@ -90,7 +116,7 @@ Replace `123456` with the ID of the current submitted version from `tsd list`. V
 ./emta prepayment --file statement.csv --from 2026-07-01 --to 2026-10-31
 ```
 
-Check the summary first. Online annex commands follow a unique supported view link on that declaration only. If unavailable, use a local UTF-8 CSV or HTML table (32 MiB maximum). Prepayment requires a file. File mode works offline. All three commands support `--json`. These layouts are experimental and tested with fixtures. Verify the company, period and results against the original.
+Check the summary first. Online annex commands follow a unique supported view link on that declaration only. If unavailable, use a local UTF-8 CSV or HTML table (32 MiB maximum). Prepayment also accepts a local file. File mode works offline and cannot be combined with `--company`, `--account` or `--pdf`. All three commands support `--json`. These layouts are experimental and tested with fixtures. Verify the company, period and results against the original.
 
 - Annex 7 supports scalar code and amount rows with an optional description before or after the code.
 - INF 1 accepts headers such as `13000;13020;13050;13060`. Identifier columns are masked. Names and payment amounts remain sensitive.
@@ -125,6 +151,9 @@ go test -trimpath -count=1 ./...
 go vet ./...
 ./emta tsd list --help
 ./emta tsd show --help
+./emta balance --help
+./emta claims --help
+./emta prepayment --help
 ```
 
 These checks use local fixtures and help text. Install Node.js to include the QR viewer DOM test. Live Smart-ID authentication and comparison with a filed return require an authorized user.
@@ -138,6 +167,8 @@ These checks use local fixtures and help text. Install Node.js to include the QR
 3. **TSD data**: The TSD application is server-rendered HTML. Data is extracted by parsing the HTML response since no JSON API is available.
 
 4. **Principal selection**: When accessing TSD, the EMTA portal requires selecting a represented person/company via the WFM (Workflow Manager) subsystem.
+
+5. **Account data**. The settlements service uses a separate session token and verifies the represented company. The dashboard check also requires the portal principal to match. The commands reject incomplete lists and missing monetary fields. When a statement is too large, request shorter date ranges. Keep PDF and JSON exports private.
 
 ## License
 
