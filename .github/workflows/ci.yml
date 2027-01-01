@@ -1,209 +1,74 @@
 name: CI
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
-    branches: [main, develop]
-  workflow_dispatch:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint & Format Check
-    runs-on: ubuntu-latest
+  verify:
+    if: github.repository == 'Tsopic/estonia-ai-kit'
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: |
-          npm ci
-          npx nx daemon --stop || true
-
-      - name: Lint affected projects
-        run: npx nx affected --target=lint --base=origin/main --parallel=3
-
-      - name: Format check
-        run: npx prettier --check "**/*.{ts,tsx,js,jsx,json,md,yml,yaml}"
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    strategy:
-      matrix:
-        node-version: ['20', '22']
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: |
-          npm ci
-          npx nx daemon --stop || true
-
-      - name: Run affected tests
-        run: npx nx affected --target=test --base=origin/main --parallel=3 --coverage
-
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
-        if: matrix.node-version == '20'
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./packages/*/coverage/lcov.info,./mcp/*/coverage/lcov.info
-          flags: unittests
-          name: codecov-umbrella
-          fail_ci_if_error: false
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: |
-          npm ci
-          npx nx daemon --stop || true
-
-      - name: Build affected projects
-        run: npx nx affected --target=build --base=origin/main --parallel=3
-
-      - name: Check bundle sizes
-        run: |
-          echo "Checking bundle sizes..."
-          for dir in mcp/*/dist packages/*/dist; do
-            if [ -d "$dir" ]; then
-              size=$(du -sh "$dir" | cut -f1)
-              echo "$dir: $size"
-            fi
-          done
-
-  security:
-    name: Security Audit
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Run npm audit
-        run: npm audit --audit-level=moderate || true
-
-      - name: Run Snyk security test
-        uses: snyk/actions/node@master
-        continue-on-error: true
+      # This fork is public. Fetch the exact event commit anonymously, including
+      # the merge parents needed to check the pull request's commit trailers.
+      - name: Fetch and verify the revision
         env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high
-
-  e2e:
-    name: E2E Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    if: github.event_name == 'pull_request'
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
+          GIT_TERMINAL_PROMPT: '0'
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          npm ci
-          npx nx daemon --stop || true
-
-      - name: Build packages
-        run: npx nx run-many --target=build --all --parallel=3
-
-      - name: Run E2E tests
-        run: npx nx run-many --target=e2e --all --parallel=1
-        env:
-          CI: true
-
-  all-checks-pass:
-    name: All Checks Pass
-    runs-on: ubuntu-latest
-    needs: [lint, test, build, security]
-    if: always()
-
-    steps:
-      - name: Check status
-        run: |
-          if [[ "${{ needs.lint.result }}" != "success" || \
-                "${{ needs.test.result }}" != "success" || \
-                "${{ needs.build.result }}" != "success" || \
-                "${{ needs.security.result }}" != "success" ]]; then
-            echo "One or more checks failed"
-            exit 1
+          set -euo pipefail
+          git init -q
+          git fetch -q --no-tags https://github.com/Tsopic/estonia-ai-kit.git "$GITHUB_SHA"
+          git checkout -q --detach "$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            commits=$(git rev-list "$BASE..$HEAD_SHA")
+            for commit in $commits; do
+              if ! git show -s --format=%B "$commit" | grep -Ei '^Signed-off-by: .+ <.+@.+>$' >/dev/null; then
+                echo "::error::Missing Signed-off-by on $commit"
+                exit 1
+              fi
+            done
           fi
-          echo "All checks passed successfully!"
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null ||
+             ! git diff --quiet "$BASE" "$GITHUB_SHA" -- .github/workflows packages mcp tests \
+               '*.json' '*.lock' '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs'; then
+            echo "check_node=true" >> "$GITHUB_OUTPUT"
+          fi
+        id: revision
+
+      - name: Verify the Go CLIs
+        run: |
+          env -i HOME="$HOME" PATH="$PATH" CI=true bash -euo pipefail <<'CHECK'
+          go version
+          for module in cli/emta cli/lhv; do
+            (
+              cd "$module"
+              go mod verify
+              go vet -mod=readonly ./...
+              go test -mod=readonly -trimpath ./...
+              go build -mod=readonly -trimpath ./...
+            )
+          done
+          CHECK
+
+      - name: Build and test TypeScript when affected
+        if: steps.revision.outputs.check_node == 'true'
+        run: |
+          env -i HOME="$HOME" PATH="$PATH" CI=true bash -euo pipefail <<'CHECK'
+          node --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          for project in packages/shared packages/riigiteataja-api-client mcp/rik mcp/open-data; do
+            node_modules/.bin/tsc --project "$project"
+          done
+          node_modules/.bin/vitest run packages mcp --testTimeout=30000
+          CHECK

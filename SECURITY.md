@@ -24,7 +24,7 @@ We will acknowledge your report within _7 business days_ and aim to resolve conf
 ### Secrets and Credentials
 
 - Never commit secrets (API keys, passwords, tokens) to the codebase.
-- Use environment variables or secret managers (e.g., Vault, GitHub Actions secrets).
+- Keep credentials in a local secret manager. Keep this public fork free of Actions, environment and Dependabot secrets.
 - Enable secret scanning and use pre-commit hooks to prevent accidental leaks.
 
 ### Dependencies and Supply Chain
@@ -40,6 +40,14 @@ We will acknowledge your report within _7 business days_ and aim to resolve conf
 - Protect the main branch (e.g., require PRs, reviews, passing CI).
 - Encourage signed commits and signed release tags.
 - Avoid force-pushes and direct commits to protected branches.
+
+### CI in the Tsopic fork
+
+The single verification job checks the exact public commit on a disposable GitHub-hosted runner. It requests no token permissions, fetches anonymously and runs tests without passing the Actions environment. It checks both Go CLIs and builds and tests TypeScript when affected. Publishing, deployments, automated PR changes and external uploads are disabled.
+
+Keep repository Actions settings restricted to local actions, require full commit SHAs, set default workflow permissions to read, disable PR approval by Actions and require approval for every outside contributor. Review changes to workflows and dependency manifests before approving runs. Default permissions alone do not prevent a changed workflow from requesting more access.
+
+This fork belongs to a personal account. If moving it to an organization, exclude it from organization secret and runner access before enabling Actions. Do not grant cloud roles to this repository through OIDC.
 
 ### CI/CD and Build Security
 

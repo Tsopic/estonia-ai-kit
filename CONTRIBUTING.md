@@ -9,7 +9,7 @@ agreements every contribution must satisfy before it can be merged.
    Origin).
 2. **Sign the CLA once** by commenting on your first pull request.
 
-Both are checked automatically on every pull request.
+This fork checks commit sign-offs in CI. Its CLA bot is disabled. The maintainer verifies the CLA manually before merging external contributions. The automated CLA instructions below apply upstream.
 
 ## 1. Developer Certificate of Origin (DCO)
 
@@ -37,7 +37,7 @@ git rebase --signoff origin/main # the whole branch
 git push --force-with-lease
 ```
 
-The **DCO** check enforces this on every commit in your PR.
+The **CI** workflow checks every commit in your PR for this trailer.
 
 ## 2. Contributor License Agreement (CLA)
 
