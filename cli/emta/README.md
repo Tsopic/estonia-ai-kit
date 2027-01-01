@@ -18,7 +18,7 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 
 [Tsopic/estonia-ai-kit](https://github.com/Tsopic/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
 
-The CLI lists declarations, reads TSD summaries and supports selected annex tables, dated balances, current claims and online or local prepayment statements. It can also prepare an unsubmitted correction for one dividend that was never paid. It cannot sign or file a return. Selecting the represented person changes the portal session.
+The CLI lists declarations, reads TSD summaries and supports selected annex tables, dated balances, current claims and online or local prepayment statements. It can also prepare an unsubmitted correction for one dividend that was never paid. The only supported filing is annual INF 14 part III. TSD corrections remain drafts. Selecting the represented person changes the portal session.
 
 ## Prerequisites
 
@@ -62,6 +62,26 @@ To remove the local session from the keychain, run the following command. This d
 ### Smart-ID in T3 Code
 
 Ask the agent to display the rotating QR in the T3 browser panel. Follow the [private T3 handoff](../../plugins/emta/skills/emta/references/t3.md). Unix integration clients can pass `--qr-fd N` with an inherited writable pipe descriptor of at least 3. Read one newline-terminated loopback URL and immediately open it in a trusted local browser. Keep the process running through confirmation. The viewer closes when authentication ends. Never log the URL or put it in a message.
+
+### File annual INF 14 part III
+
+Use only for an Estonian company whose sole INF 14 data for the year are eligible health expenses. Verify the source records, whole euros (22200), distinct employee count (22210), company, year and absence of other sections. The UTF-8 XML must have root `inf14` and only `regKood`, `aasta`, `c22200_kulud_kokku` and `c22210_tootajate_arv`. Keep the original file for every step. The portal displays the annual return in Q4.
+
+```sh
+set -- --company "$REGISTRY" --year "$YEAR" --file "$XML"
+emta inf14 check "$@"
+emta inf14 status "$@"
+```
+
+`check` is offline. For online operations sign in for the exact company with Smart-ID. The CLI uses the English e-MTA portal over HTTP. With authorization to create a draft, run `emta inf14 import "$@"` only after `No records`. This uploads the file and checks the resulting export. Import refuses an existing record for the year. Keep other operators and devices from editing the same period throughout the workflow. The portal can replace drafts on upload.
+
+Only with explicit authorization to file, verify `In preparation`, compare the expense total and employee count and use the returned `id` as `DRAFT_ID`. **This next command files the return.**
+
+```sh
+emta inf14 submit "$@" --draft-id "$DRAFT_ID"
+```
+
+Only `Confirmed` with a matching XML export proves filing. Retain the registration number privately. When uncertain run `status` with the original file before taking further action. Never retry a write blindly. The local lock serializes CLI writes for one OS user. If a process crashes, verify that it has stopped and reconcile the portal state before removing the empty `emta-cli/inf14.lock` directory under the user's cache. Corrections, quarterly reports, other sections and multiple records are unsupported.
 
 ### List TSD Declarations
 

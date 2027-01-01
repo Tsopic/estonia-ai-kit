@@ -88,6 +88,16 @@ type acceptLanguageTransport struct {
 	base http.RoundTripper
 }
 
+// FreshTransport isolates a state-changing portal GET from pooled connection retries.
+func (t acceptLanguageTransport) FreshTransport() http.RoundTripper {
+	if transport, ok := t.base.(*http.Transport); ok {
+		fresh := transport.Clone()
+		fresh.DisableKeepAlives = true
+		t.base = fresh
+	}
+	return t
+}
+
 func (t acceptLanguageTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.Header.Get("Accept-Language") == "" {
 		req = req.Clone(req.Context())
