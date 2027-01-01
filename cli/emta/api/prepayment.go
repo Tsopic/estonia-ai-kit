@@ -24,6 +24,10 @@ type PrepaymentTransaction struct {
 }
 
 type PrepaymentStatement struct {
+	Company      string                  `json:"company,omitempty"`
+	Account      string                  `json:"account,omitempty"`
+	From         string                  `json:"from,omitempty"`
+	To           string                  `json:"to,omitempty"`
 	Currency     string                  `json:"currency"`
 	Columns      []string                `json:"columns"`
 	Transactions []PrepaymentTransaction `json:"transactions"`
