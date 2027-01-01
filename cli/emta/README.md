@@ -209,3 +209,14 @@ These checks use local fixtures and help text. Install Node.js to include the QR
 AGPL-3.0. See [LICENSE](./LICENSE).
 
 Copyright (c) 2025 Stefano Amorelli
+
+## Compare local returns with e-MTA exports
+
+Keep both files private. The following commands run offline and print the matched fields as JSON. Confirm the submission status separately in e-MTA.
+
+```sh
+./emta kmd compare --company 12345678 --period 2026-11 --file input.xml --export main-form.zip
+./emta tsd compare-contribution --company 12345678 --period 2026-03 --file contribution.xml --export tsd.xml
+```
+
+For KMD6, download the main form in English as a ZIP or CSV. The comparison covers 24% transactions, input VAT, optional EU goods and the resulting tax or overpayment. Check the VAT INF annexes separately. For TSD, export XML from the summary. Only a single initial equity contribution on annex 7 is supported, with zero tax and no previous balance. A mismatch or unsupported layout exits with an error.

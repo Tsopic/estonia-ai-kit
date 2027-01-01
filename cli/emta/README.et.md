@@ -172,3 +172,14 @@ Esitamist kinnitab olek `Confirmed`. Säilita registreerimisnumber. Tõrke korra
 ```
 
 Käsk eemaldab salvestatud seansi arvuti võtmehoidlast, kuid ei tühista seda e-MTA serveris. Kui soovid vahetada ettevõtet sama seansi ajal, kasuta enne väljalogimist käsku `company use`. Ära jaga QR-koodi, seansiandmeid, deklaratsioone ega töötlemata veateateid avalikes kanalites.
+
+## Võrdle deklaratsiooni e-MTA ekspordiga
+
+Hoia mõlemad failid privaatsena. Käsud töötavad võrguühenduseta ja väljastavad võrreldud summad JSON-vormingus. Esitamise olekut kontrolli eraldi e-MTAs.
+
+```sh
+./emta kmd compare --company 12345678 --period 2026-11 --file sisend.xml --export pohivorm.zip
+./emta tsd compare-contribution --company 12345678 --period 2026-03 --file sissemakse.xml --export tsd.xml
+```
+
+Laadi KMD6 põhivorm alla e-MTA ingliskeelsest vaatest ZIP- või CSV-failina. Võrdlus hõlmab 24% määraga maksustatavaid tehinguid, sisendkäibemaksu, võimalikku kauba ühendusesisest soetamist ning tasumisele kuuluvat või enammakstud käibemaksu. Kontrolli KMD INF-i eraldi. TSD puhul laadi koondvormilt alla XML-fail. Võrrelda saab ainult üht esmast omakapitali sissemakset lisal 7, kui varasem saldo ja maksukohustus puuduvad. Erinevuse või toetamata vormingu korral lõpetab käsk töö veateatega.
