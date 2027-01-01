@@ -1,0 +1,25 @@
+{
+  "registryCode": "10000000",
+  "year": 2026,
+  "employees": 0,
+  "activityCode": "62101",
+  "microEligibilityVerified": true,
+  "continuing": true,
+  "noOffBalanceObligationsOrGuarantees": true,
+  "noManagementLoansOrAdvances": true,
+  "noOwnShareTransactions": true,
+  "retainAllProfit": true,
+  "restated": false,
+  "previous": {
+    "cash": 210000, "investments": 90000, "assets": 300000, "liabilities": 0,
+    "capital": 250000, "unpaidCapital": 0, "retained": 30000,
+    "sales": 30000, "operatingExpenses": -10000, "investmentResult": 0,
+    "otherFinance": 0, "profit": 20000
+  },
+  "current": {
+    "cash": 270000, "investments": 90000, "assets": 360000, "liabilities": 0,
+    "capital": 250000, "unpaidCapital": 0, "retained": 50000,
+    "sales": 70000, "operatingExpenses": -10000, "investmentResult": 0,
+    "otherFinance": 0, "profit": 60000
+  }
+}

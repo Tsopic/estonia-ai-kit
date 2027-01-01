@@ -1,5 +1,7 @@
 # @estonia-ai-kit/rik-mcp-server
 
+**[Majandusaasta aruande CLI ja MCP](./ANNUAL.md)** · Check live filing status and prepare a micro report without the SQLite download.
+
 ## Estonian Business Register MCP Server
 
 Connect AI assistants to Estonia's Business Register (Äriregister) with a comprehensive dataset of Estonian companies and board members in a blazing-fast SQLite database.

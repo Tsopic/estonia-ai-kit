@@ -30,6 +30,20 @@
       "license": "AGPL-3.0",
       "keywords": ["tax", "emta", "estonia", "smart-id", "tsd"],
       "category": "finance"
+    },
+    {
+      "name": "rik",
+      "description": "Check Estonian annual report status and prepare, reconcile and review a micro report with the e-Business Register portal.",
+      "version": "0.1.0",
+      "repository": "https://github.com/Tsopic/estonia-ai-kit",
+      "license": "AGPL-3.0",
+      "source": "./plugins/rik",
+      "category": "finance",
+      "keywords": [
+        "rik",
+        "estonia",
+        "annual-report"
+      ]
     }
   ]
 }
