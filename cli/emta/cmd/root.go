@@ -403,6 +403,6 @@ func init() {
 		},
 	}
 
-	tsdCmd.AddCommand(tsdListCmd, tsdShowCmd, correctionCommand(), annexCommand("annex7", "TSD annex 7"), annexCommand("inf1", "INF 1"))
+	tsdCmd.AddCommand(tsdListCmd, tsdShowCmd, compareReturnCommand(false), correctionCommand(), annexCommand("annex7", "TSD annex 7"), annexCommand("inf1", "INF 1"))
 	rootCmd.AddCommand(tsdCmd)
 }
