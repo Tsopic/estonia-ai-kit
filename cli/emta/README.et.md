@@ -13,7 +13,7 @@ go build -trimpath -o emta .
 ./emta --help
 ```
 
-Abitekstis peaksid nägema käske `login`, `logout`, `inf14`, `tsd`, `balance`, `claims` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
+Abitekstis peaksid nägema käske `login`, `logout`, `company`, `inf14`, `tsd`, `balance`, `claims` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
 
 ## 2. Logi sisse ja vali ettevõte
 
@@ -31,13 +31,24 @@ Kood luuakse samas arvutis. Vaatur kuulab ainult aadressil `127.0.0.1` ja tööt
 
 Kui esindatavaid on mitu, vali terminalis ettevõte nime ja registrikoodi järgi. Ainsa esindatava valib tööriist ise. Valiku saad ette anda käsuga `./emta login --qr-window --company 12345678`. Asenda näidiskood ettevõtte registrikoodiga. Kontrolli terminalis valitud ettevõtet ja jätka alles pärast seansi salvestamise kinnitust.
 
+### Ettevõtte vahetamine sama Smart-ID seansi ajal
+
+```sh
+./emta company list
+./emta company use --company 12345678
+```
+
+Asenda näidiskood ettevõtte registrikoodiga. Nimekirjas on ainult Eestis registreeritud juriidilised isikud, keda saad esindada. Hoia nimekiri enda teada. Mõlemad käsud toetavad valikut `--json`. Käsk `company use` kontrollib valitud ettevõtet e-MTAs ja salvestab valiku võtmehoidlasse alles pärast kontrolli.
+
+Korraga saab esindada ühte ettevõtet. Deklaratsiooni esitamise ajal ära vaheta esindatavat teises aknas ega seadmes. Samas arvutis saab ühe kasutaja nimel korraga käivitada ühe e-MTA võrgukäsu. Kui vahetamine katkeb, võib e-MTAs olla valitud teine ettevõte kui võtmehoidlas. Korda käsku `company use` ja kontrolli tulemust. Aegunud seansi korral logi Smart-ID-ga uuesti sisse.
+
 ## 3. Leia õige kuu deklaratsioon
 
 ```sh
 ./emta tsd list --year 2026 --company 12345678
 ```
 
-Kasuta näidetes oma ettevõtte registrikoodi. Valik `--company` kontrollib esindatavat e-MTA lehelt, ka vana seansi korral. Uue seansi puhul jätab tööriist valitud Eesti ettevõtte registrikoodi meelde. Kui esindatav ei klapi, logi uuesti sisse.
+Kasuta näidetes oma ettevõtte registrikoodi. Valik `--company` kontrollib esindatavat e-MTA lehelt, ka vana seansi korral. Uue seansi puhul jätab tööriist valitud Eesti ettevõtte registrikoodi meelde. Kui esindatav ei klapi, vali õige ettevõte käsuga `company use`.
 
 Vali väljamakse aasta. Ilma parameetrita `--year` kuvatakse jooksev aasta. Kontrolli esindatava nime, perioodi (`Period`), esitamisaega (`Submitted`) ja olekut (`Status`). Kui sama kuu kohta on mitu versiooni, kasuta kehtivat esitatud deklaratsiooni. Kahtluse korral kontrolli versiooni portaalis.
 
@@ -160,4 +171,4 @@ Esitamist kinnitab olek `Confirmed`. Säilita registreerimisnumber. Tõrke korra
 ./emta logout
 ```
 
-Käsk eemaldab salvestatud seansi arvuti võtmehoidlast, kuid ei tühista seda e-MTA serveris. Ettevõtte vahetamiseks logi uuesti sisse. Ära jaga QR-koodi, seansiandmeid, deklaratsioone ega töötlemata veateateid avalikes kanalites.
+Käsk eemaldab salvestatud seansi arvuti võtmehoidlast, kuid ei tühista seda e-MTA serveris. Kui soovid vahetada ettevõtet sama seansi ajal, kasuta enne väljalogimist käsku `company use`. Ära jaga QR-koodi, seansiandmeid, deklaratsioone ega töötlemata veateateid avalikes kanalites.

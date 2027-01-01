@@ -297,18 +297,8 @@ func (c *Client) CurrentClaims(company string) (*ClaimsSummary, error) {
 	}
 	// Dashboard requests use the portal bearer. Verify that session separately
 	// before reading totals, which carry no company identifier themselves.
-	identity, err := p.read("/customer-portal/client/user", "application/json")
-	if err != nil {
+	if err := p.verifyPortalCompany(company, c.session.PrincipalID); err != nil {
 		return nil, err
-	}
-	var user struct {
-		Principal struct {
-			ID                  json.Number
-			Code, Type, Country string
-		}
-	}
-	if json.Unmarshal(identity, &user) != nil || user.Principal.Code != company || user.Principal.Type != "LEGAL" || user.Principal.Country != "EE" || user.Principal.ID.String() != strconv.Itoa(c.session.PrincipalID) {
-		return nil, errors.New("dashboard principal does not match the requested company")
 	}
 	body, err := p.read("/dashboard-api/client/v1/claims/balances-of-claims-and-liabilities", "application/json")
 	if err != nil {
@@ -326,4 +316,33 @@ func (c *Client) CurrentClaims(company string) (*ClaimsSummary, error) {
 	r.Currency = "EUR"
 	r.RetrievedAt = time.Now().UTC()
 	return &r, nil
+}
+
+// Read the identity from the portal, independently of the local keychain.
+type portalPrincipal struct {
+	ID                  json.Number
+	Code, Type, Country string
+}
+
+func (p *settlements) portalCompany() (portalPrincipal, error) {
+	identity, err := p.read("/customer-portal/client/user", "application/json")
+	if err != nil {
+		return portalPrincipal{}, err
+	}
+	var user struct{ Principal portalPrincipal }
+	if json.Unmarshal(identity, &user) != nil {
+		return portalPrincipal{}, errors.New("invalid e-MTA portal identity")
+	}
+	return user.Principal, nil
+}
+
+func (p *settlements) verifyPortalCompany(company string, principalID int) error {
+	who, err := p.portalCompany()
+	if err != nil {
+		return err
+	}
+	if who.Code != company || who.Type != "LEGAL" || who.Country != "EE" || who.ID.String() != strconv.Itoa(principalID) {
+		return errors.New("e-MTA portal identity does not match the requested company")
+	}
+	return nil
 }

@@ -15,7 +15,7 @@ Use the intended company's verified eight-digit registry code and the payment ye
 emta tsd list --company "$REGISTRY" --year "$YEAR"
 ```
 
-Check the represented company in the result. A mismatch requires a new login for the intended company. A network or parsing error does not establish that the session expired. Sessions can expire after about 30 minutes. Use `emta logout` to remove the local session when requested.
+Check the represented company in the result. If a different company is saved, reuse the active Smart-ID session with `emta company use --company "$REGISTRY"`. Verify the returned company, then repeat the company-checked read. Use `emta company list --json` privately only when needed. Never print other companies to chat. A switch updates the shared portal session and saves the verified company to the OS keychain. Keep `--company` on financial commands. Never switch during another filing. If the switch is interrupted, verify the company again and check for a draft or receipt before any write. Sign in again if the session has expired. A network or parsing error does not establish that the session expired. Sessions can expire after about 30 minutes. Use `emta logout` to remove the local session when requested.
 
 ## Sign in with the user
 
@@ -31,7 +31,7 @@ emta inf14 check "$@"
 emta inf14 status "$@"
 ```
 
-`check` is offline. For online operations sign in for the exact company with Smart-ID. The CLI uses the English e-MTA portal over HTTP. With authorization to create a draft, run `emta inf14 import "$@"` only after `No records`. This uploads the file and checks the resulting export. Import refuses an existing record for the year. Keep other operators and devices from editing the same period throughout the workflow. The portal can replace drafts on upload.
+`check` is offline. For online operations select the exact company in a valid Smart-ID session. The CLI uses the English e-MTA portal over HTTP. With authorization to create a draft, run `emta inf14 import "$@"` only after `No records`. This uploads the file and checks the resulting export. Import refuses an existing record for the year. Keep other operators and devices from editing the same period throughout the workflow. The portal can replace drafts on upload.
 
 Only with explicit authorization to file, verify `In preparation`, compare the expense total and employee count and use the returned `id` as `DRAFT_ID`. **This next command files the return.**
 

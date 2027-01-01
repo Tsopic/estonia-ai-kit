@@ -14,6 +14,10 @@ Read the [e-MTA skill](../../plugins/emta/skills/emta/SKILL.md) before using a l
 
 Session is stored in the OS keychain (encrypted). Expires after ~30 minutes.
 
+### Switch represented companies
+
+Use `./emta company list --json` privately, then `./emta company use --company 12345678` with the verified registry code. Keep the explicit company on subsequent commands. Finish one company’s filing and receipt checks before switching.
+
 ### Logout
 
 ```sh
