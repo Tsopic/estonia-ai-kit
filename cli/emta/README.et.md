@@ -171,4 +171,4 @@ Esitamist kinnitab olek `Confirmed`. Säilita registreerimisnumber. Tõrke korra
 ./emta logout
 ```
 
-Käsk eemaldab salvestatud seansi arvuti võtmehoidlast, kuid ei tühista seda e-MTA serveris. Ettevõtte vahetamiseks logi uuesti sisse. Ära jaga QR-koodi, seansiandmeid, deklaratsioone ega töötlemata veateateid avalikes kanalites.
+Käsk eemaldab salvestatud seansi arvuti võtmehoidlast, kuid ei tühista seda e-MTA serveris. Kui soovid vahetada ettevõtet sama seansi ajal, kasuta enne väljalogimist käsku `company use`. Ära jaga QR-koodi, seansiandmeid, deklaratsioone ega töötlemata veateateid avalikes kanalites.

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 
@@ -16,7 +17,7 @@ func accountingClient(company string) (*api.Client, error) {
 		return nil, err
 	}
 	if session.CompanyCode != company || company == "" {
-		return nil, fmt.Errorf(switchHint)
+		return nil, errors.New(switchHint)
 	}
 	return api.NewClient(session), nil
 }

@@ -87,7 +87,7 @@ emta inf14 check "$@"
 emta inf14 status "$@"
 ```
 
-`check` is offline. For online operations sign in for the exact company with Smart-ID. The CLI uses the English e-MTA portal over HTTP. With authorization to create a draft, run `emta inf14 import "$@"` only after `No records`. This uploads the file and checks the resulting export. Import refuses an existing record for the year. Keep other operators and devices from editing the same period throughout the workflow. The portal can replace drafts on upload.
+`check` is offline. For online operations select the exact company in a valid Smart-ID session. The CLI uses the English e-MTA portal over HTTP. With authorization to create a draft, run `emta inf14 import "$@"` only after `No records`. This uploads the file and checks the resulting export. Import refuses an existing record for the year. Keep other operators and devices from editing the same period throughout the workflow. The portal can replace drafts on upload.
 
 Only with explicit authorization to file, verify `In preparation`, compare the expense total and employee count and use the returned `id` as `DRAFT_ID`. **This next command files the return.**
 

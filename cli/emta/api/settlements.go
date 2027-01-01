@@ -342,7 +342,7 @@ func (p *settlements) verifyPortalCompany(company string, principalID int) error
 		return err
 	}
 	if who.Code != company || who.Type != "LEGAL" || who.Country != "EE" || who.ID.String() != strconv.Itoa(principalID) {
-		return errors.New("dashboard principal does not match the requested company")
+		return errors.New("e-MTA portal identity does not match the requested company")
 	}
 	return nil
 }

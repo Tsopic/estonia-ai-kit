@@ -3,6 +3,7 @@ package cmd
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -135,7 +136,7 @@ func loadSession() (*auth.Session, error) {
 	session.CompanyCode = sf.CompanyCode
 	if expectedCompany != "" {
 		if sf.CompanyCode != "" && expectedCompany != sf.CompanyCode {
-			return nil, fmt.Errorf(switchHint)
+			return nil, errors.New(switchHint)
 		}
 		session.CompanyCode = expectedCompany
 	}
