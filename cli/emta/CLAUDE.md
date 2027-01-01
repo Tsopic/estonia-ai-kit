@@ -51,7 +51,11 @@ Replace the example registry code. `balance` reads dated e-MTA Saldopäringud, i
 
 Online `prepayment` reads an inclusive date range for account type `E` by default. Choose `R` or another account code shown by `balance` with `--account`. Choose either `--json` or `--pdf NEWPATH`. The PDF comes from the portal and an existing local file is never overwritten. These commands do not change portal data.
 
-### Prepare a correction
+### Annual INF 14 part III
+
+Follow the [INF 14 workflow](../../plugins/emta/skills/emta/SKILL.md#file-annual-inf-14-part-iii). Only `inf14 submit` files the reviewed draft. Obtain explicit filing authorization. Use `inf14 status` for reconciliation.
+
+### Prepare a TSD correction
 
 Follow the [draft procedure](../../plugins/emta/skills/emta/SKILL.md#prepare-a-dividend-correction) for a single DK dividend that was never paid. Start with a preview. Every draft operation requires explicit authorization. Never sign or file.
 

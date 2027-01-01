@@ -1,6 +1,6 @@
 ---
 name: emta
-description: Use the Tsopic emta CLI to sign into e-MTA with Smart-ID in T3 Code, read submitted Estonian TSD returns, compare annex 7 and INF 1 dividends with bank payments, read dated balances, current claims and online or local prepayment statements, or prepare an unsubmitted correction for a dividend that never occurred.
+description: Use the Tsopic emta CLI to sign into e-MTA with Smart-ID in T3 Code, check and file explicitly authorized annual INF 14 part III returns, read submitted Estonian TSD returns, compare annex 7 and INF 1 dividends with bank payments, read dated balances, current claims and online or local prepayment statements, or prepare an unsubmitted correction for a dividend that never occurred.
 ---
 
 # Review e-MTA returns, balances and dividend corrections
@@ -21,7 +21,27 @@ Check the represented company in the result. A mismatch requires a new login for
 
 In T3 Code, when the user requests the QR in T3, follow [the private T3 handoff](references/t3.md) so the code rotates in the visible browser panel even on a locked desktop. Keep the process running through confirmation. A user on the CLI machine can instead run `emta login --qr-window --company "$REGISTRY"` or omit `--qr-window` for a terminal QR. Ask the user to verify the service and approve only in Smart-ID. Never request a PIN. Confirm login completion and rerun the company-checked list.
 
-## Verify the return
+## File annual INF 14 part III
+
+Use only for an Estonian company whose sole INF 14 data for the year are eligible health expenses. Verify the source records, whole euros (22200), distinct employee count (22210), company, year and absence of other sections. The UTF-8 XML must have root `inf14` and only `regKood`, `aasta`, `c22200_kulud_kokku` and `c22210_tootajate_arv`. Keep the original file for every step. The portal displays the annual return in Q4.
+
+```sh
+set -- --company "$REGISTRY" --year "$YEAR" --file "$XML"
+emta inf14 check "$@"
+emta inf14 status "$@"
+```
+
+`check` is offline. For online operations sign in for the exact company with Smart-ID. The CLI uses the English e-MTA portal over HTTP. With authorization to create a draft, run `emta inf14 import "$@"` only after `No records`. This uploads the file and checks the resulting export. Import refuses an existing record for the year. Keep other operators and devices from editing the same period throughout the workflow. The portal can replace drafts on upload.
+
+Only with explicit authorization to file, verify `In preparation`, compare the expense total and employee count and use the returned `id` as `DRAFT_ID`. **This next command files the return.**
+
+```sh
+emta inf14 submit "$@" --draft-id "$DRAFT_ID"
+```
+
+Only `Confirmed` with a matching XML export proves filing. Retain the registration number privately. When uncertain run `status` with the original file before taking further action. Never retry a write blindly. The local lock serializes CLI writes for one OS user. If a process crashes, verify that it has stopped and reconcile the portal state before removing the empty `emta-cli/inf14.lock` directory under the user's cache. Corrections, quarterly reports, other sections and multiple records are unsupported.
+
+## Verify the TSD return
 
 Select the applicable submitted version (`Esitatud` or `Submitted`) for the payment month. Check corrections when there are multiple versions. Use the ID column, not the declaration registration number. Verify the company, period, status and EUR before reading amounts.
 
@@ -65,7 +85,7 @@ Use `emta tsd prepare-dividend-correction --help` to check availability. Only th
 1. Preview with `emta tsd prepare-dividend-correction "$ID" --company "$REGISTRY" --period "$MONTH" --amount "$EUR"`. Use YYYY-MM and a positive amount such as 1234.56. Check the plan against the filed version.
 2. With explicit authorization to prepare the correction and confirmation of no payout, add `--create-draft --confirm-no-payout` to the preview command. This creates a copy with reason VET. Record the returned draft ID.
 3. Add only `--draft-id "$DRAFT"` to the original preview command to compare the untouched copy. To update that draft, keep the draft ID and add `--update-draft --confirm-no-payout`. The update removes the dividend on annex 7 and INF 1, including an empty INF 1 if required, then checks the result.
-4. Requests can partially succeed. On uncertainty inspect the existing draft in e-MTA before retrying. To run portal validation again for an already updated draft use `--check-draft` in place of `--update-draft`. Verify status Pooleli, the expected tax change, other annexes and untouched periods. Report the draft as unsubmitted. Never sign or file a return or treat a draft as an available tax credit.
+4. Requests can partially succeed. On uncertainty inspect the existing draft in e-MTA before retrying. To run portal validation again for an already updated draft use `--check-draft` in place of `--update-draft`. Verify status Pooleli, the expected tax change, other annexes and untouched periods. Report the draft as unsubmitted. Never sign or file a TSD correction or treat a draft as an available tax credit.
 
 ## Local exports
 

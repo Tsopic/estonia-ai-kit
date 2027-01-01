@@ -1,6 +1,6 @@
 # Kuidas kontrollida TSD-d, saldosid ja ettemaksukontot e-MTA käsureatööriistaga
 
-`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Saldosid saad vaadata valitud kuupäeva seisuga ja nõuete koondsummasid tänase seisuga. Ettemaksukonto väljavõtte saad küsida e-MTA-st või lugeda kohalikust failist. Välja maksmata jäänud dividendi kohta saab luua paranduse mustandi. CLI ei allkirjasta ega esita deklaratsiooni. TSD andmete jaoks loeb tööriist e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
+`emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Saldosid saad vaadata valitud kuupäeva seisuga ja nõuete koondsummasid tänase seisuga. Ettemaksukonto väljavõtte saad küsida e-MTA-st või lugeda kohalikust failist. Välja maksmata jäänud dividendi kohta saab luua paranduse mustandi. Esitada saab INF 14 aastadeklaratsiooni, kui täita tuleb ainult III osa. TSD andmete jaoks loeb tööriist e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
 
 ## 1. Ehita tööriist
 
@@ -13,7 +13,7 @@ go build -trimpath -o emta .
 ./emta --help
 ```
 
-Abitekstis peaksid nägema käske `login`, `logout`, `tsd`, `balance`, `claims` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
+Abitekstis peaksid nägema käske `login`, `logout`, `inf14`, `tsd`, `balance`, `claims` ja `prepayment`. Kui sul on juba selle forki puhas `main`-haru, käivita kaustas `cli/emta` uuendamiseks `git pull --ff-only origin main` ja korda ehituskäsku.
 
 ## 2. Logi sisse ja vali ettevõte
 
@@ -134,7 +134,27 @@ Kasuta numbri `234567` asemel vastuses olevat tunnust `draft_id`. Esimene käsk 
 
 Muudatused salvestuvad mitmes etapis. Tõrke korral vaata enne jätkamist olemasolev mustand e-MTA-s üle. Juba muudetud mustandi kontrollimiseks kasuta valiku `--update-draft` asemel `--check-draft`. Mõlemad käivitavad toimingu e-MTA-s. Olek `draft_verified_not_submitted` tähendab, et kontrollitud mustand on esitamata. Vaata muud lisad enne eraldi esitamist üle. Paranduse jõustumiseni kehtib algne deklaratsioon.
 
-## 8. Eemalda kohalik seanss
+## 8. Esita INF 14 III osa
+
+Kontrolli, et deklareerida tuleb ainult tervise edendamise kulud. XML-faili juurelemendi `inf14` all peavad olema registrikood (`regKood`), aasta (`aasta`), kulu täiseurodes (`c22200_kulud_kokku`) ja töötajate arv (`c22210_tootajate_arv`). Iga töötaja loe üks kord. e-MTA näitab aastadeklaratsiooni neljandas kvartalis.
+
+```sh
+set -- --company 12345678 --year 2026 --file inf14.xml
+./emta inf14 check "$@"
+./emta inf14 status "$@"
+```
+
+Esimene käsk kontrollib faili kohalikus arvutis. Teine küsib e-MTA-st deklaratsiooni oleku ja võrdleb olemasolevat deklaratsiooni algfailiga. Veendu, et keegi teine samal ajal deklaratsiooni ei muuda. Ainult oleku `No records` korral loo mustand käsuga `./emta inf14 import "$@"`. Kui aasta kohta on juba kirje olemas, siis import peatub.
+
+Kontrolli mustandi olekut `In preparation`, summat ja töötajate arvu. Asenda näidises `123` mustandi tunnusega `id`. **Järgmine käsk esitab deklaratsiooni.**
+
+```sh
+./emta inf14 submit "$@" --draft-id 123
+```
+
+Esitamist kinnitab olek `Confirmed`. Säilita registreerimisnumber. Tõrke korral kontrolli esmalt olekut käsuga `./emta inf14 status "$@"`, kasutades sama algfaili. Tööriist ei toeta parandamist, mitut sama aasta kirjet ega muid INF 14 osi.
+
+## 9. Eemalda kohalik seanss
 
 ```sh
 ./emta logout
