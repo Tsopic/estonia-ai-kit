@@ -1,0 +1,120 @@
+name: GitHub Release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository_id == '1181950232' && (github.event_name == 'pull_request' || (github.event.created && !github.event.deleted && !github.event.forced))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Fetch the exact revision without credentials
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 --no-tags https://github.com/tehtu/estonia-ai-kit.git "$GITHUB_SHA"
+          git checkout -q --detach "$GITHUB_SHA"
+      - name: Test release packaging
+        run: |
+          set -euo pipefail
+          env -i HOME="$HOME" PATH="$PATH" python3 -IB .github/release/test_build.py
+      - name: Build and verify the downloads
+        id: build
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            tag="v$(jq -er .version package.json)"
+          fi
+          out="$RUNNER_TEMP/assets"
+          env -i HOME="$HOME" PATH="$PATH" python3 -IB .github/release/build.py --tag "$tag" --out "$out"
+          (cd "$out" && sha256sum --strict -c SHA256SUMS)
+          unzip -q "$out/estonia-ai-kit-$tag-linux-amd64.zip" -d "$RUNNER_TEMP/smoke"
+          for cli in emta lhv; do
+            env -i HOME="$HOME" PATH="$PATH" "$RUNNER_TEMP/smoke/$cli" --help >/dev/null
+          done
+          echo "digest=$(sha256sum "$out/SHA256SUMS" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Run the Go and TypeScript suites without publishing access
+        run: |
+          set -euo pipefail
+          env -i HOME="$HOME" PATH="$PATH" CI=true bash -euo pipefail <<'CHECK'
+          for module in cli/emta cli/lhv; do
+            (cd "$module" && go mod verify && go vet -mod=readonly ./... && go test -mod=readonly -trimpath ./...)
+          done
+          npm ci --ignore-scripts --no-audit --no-fund
+          for project in packages/shared packages/riigiteataja-api-client mcp/rik mcp/open-data; do
+            node_modules/.bin/tsc --project "$project"
+          done
+          node_modules/.bin/vitest run packages mcp --testTimeout=30000
+          CHECK
+
+  publish:
+    needs: verify
+    if: github.repository_id == '1181950232' && github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Require a new version tag at the tip of main
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git init -q
+          git fetch -q --depth=1 --no-tags https://github.com/tehtu/estonia-ai-kit.git \
+            refs/heads/main:refs/remotes/origin/main "$GITHUB_REF:$GITHUB_REF"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+          git checkout -q --detach "$GITHUB_SHA"
+      - name: Rebuild without credentials and compare to the tested artifacts
+        env:
+          EXPECTED: ${{ needs.verify.outputs.digest }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/assets"
+          env -i HOME="$HOME" PATH="$PATH" python3 -IB .github/release/build.py --tag "$GITHUB_REF_NAME" --out "$out"
+          cd "$out"
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          test "$(sha256sum SHA256SUMS | cut -d' ' -f1)" = "$EXPECTED"
+          sha256sum --strict -c SHA256SUMS
+      - name: Verify the draft downloads before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: tehtu/estonia-ai-kit
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          check_refs() {
+            test "$(gh api "repos/$GH_REPO/commits/refs/heads/main" --jq .sha)" = "$GITHUB_SHA"
+            test "$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)" = "$GITHUB_SHA"
+          }
+          check_refs
+          # List drafts as well as published releases. Do not rely on a failed lookup.
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' > existing-tags
+          if grep -Fxq "$tag" existing-tags; then
+            echo "A release or draft already exists for $tag" >&2
+            exit 1
+          fi
+          gh release create "$tag" --draft --verify-tag --title "Estonia AI Kit $tag" \
+            --notes "Each platform ZIP contains the e-MTA and LHV command-line tools, licence notices and guides. Choose your OS and CPU. Verify the archive using SHA256SUMS before extracting it. The source archives include the MCP servers and agent skills. Authentication and approvals are separate from installation.
+
+          [Corresponding source](https://github.com/$GH_REPO/tree/$GITHUB_SHA)" \
+            assets/*.zip assets/SHA256SUMS
+          gh release download "$tag" --dir downloaded
+          diff -qr assets downloaded
+          (cd downloaded && sha256sum --strict -c SHA256SUMS)
+          check_refs
+          gh release edit "$tag" --draft=false

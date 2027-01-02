@@ -38,7 +38,9 @@ See [Tehtu’s security contact page](https://tehtu.com/security) for disclosure
 
 ### CI in the Tehtu fork
 
-The single verification job checks the exact public commit on a disposable GitHub-hosted runner. It requests no token permissions, fetches anonymously and runs tests without passing the Actions environment. It checks both Go CLIs and builds and tests TypeScript when affected. Publishing, deployments, automated PR changes and external uploads are disabled.
+Pull requests run on disposable GitHub-hosted runners with no token permissions. The workflows fetch the exact public commit anonymously and run tests without passing the Actions environment. CI checks both Go CLIs and tests TypeScript when affected.
+
+A newly created stable version tag starts [release verification](./CONTRIBUTING.md#github-releases). A separate job checks the tag against the tip of `main` and rebuilds on a clean runner. Only that job requests `contents: write`. The built-in GitHub token is passed only to the final step, which checks the revision again and verifies the draft downloads before publication. No registry tokens, deployment keys or user credentials are needed. Compare the release checksums with the files you download and check that the tag belongs to this repository.
 
 Keep repository Actions settings restricted to local actions, require full commit SHAs, set default workflow permissions to read, disable PR approval by Actions and require approval for every outside contributor. Review changes to workflows and dependency manifests before approving runs. Default permissions alone do not prevent a changed workflow from requesting more access.
 
