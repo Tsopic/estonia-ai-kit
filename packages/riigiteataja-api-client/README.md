@@ -5,7 +5,7 @@
 TypeScript client library for accessing Estonian legislative documents from Riigiteataja.ee, the official publication of Estonian legislation. This library provides programmatic access to legal texts with bilingual support for Estonian and English translations.
 
 > [!NOTE]
-> Part of the [Estonia AI Kit](https://github.com/stefanoamorelli/estonia-ai-kit) monorepo - The Digital Nation's AI Toolkit
+> Part of the [Estonia AI Kit](https://github.com/tehtu/estonia-ai-kit) monorepo - The Digital Nation's AI Toolkit
 
 ## Installation
 
@@ -184,4 +184,6 @@ If you use this software in academic work, please cite:
 
 ## Support
 
-For issues, feature requests, or questions, please open an issue in the [GitHub repository](https://github.com/stefanoamorelli/estonia-ai-kit/issues).
+Contact [Tehtu support](mailto:support@tehtu.app) for help with this fork.
+
+[Tehtu](https://tehtu.com) maintains this fork. See [license notices and contacts](../../NOTICE.md).

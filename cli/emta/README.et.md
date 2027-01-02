@@ -2,6 +2,17 @@
 
 `emta` näitab aasta deklaratsioonide loetelu ja valitud TSD koondvormi maksusummasid (koodid 110 kuni 119). Lisa 7 ja INF 1 lugemiseks sobib toetatud vaatamislink või kohalik tabel. Saldosid saad vaadata valitud kuupäeva seisuga ja nõuete koondsummasid tänase seisuga. Ettemaksukonto väljavõtte saad küsida e-MTA-st või lugeda kohalikust failist. Välja maksmata jäänud dividendi kohta saab luua paranduse mustandi. Esitada saab INF 14 aastadeklaratsiooni, kui täita tuleb ainult III osa. TSD andmete jaoks loeb tööriist e-MTA veebilehe HTML-i ja võib pärast lehe muutumist ridu vahele jätta.
 
+## Võrdle Tehtu andmeid e-MTA andmetega
+
+Alusta [Tehtu MCP-st](https://docs.tehtu.com/et/CLAUDE_GUIDE#estonia-ai-kit). Kui midagi jääb puudu, kontrolli Tehtu veebirakendust või kasuta Tehtu käsurida, kui sul on selleks õigused. Kui vajad kinnitust e-MTA-st, kasuta siin kirjeldatud tööriista või vaata andmeid ise portaalist. Tehtu ühendus ei anna ligipääsu e-MTA-le.
+
+- **Ettevõte ja periood.** Kontrolli mõlemas süsteemis registrikoodi ja perioodi. Lisa päringule `--company`. Kui vahetad Tehtus ettevõtet, kontrolli ka e-MTA-s, keda esindad. Kui õigused puuduvad või registrikoodid erinevad, peatu.
+- **Aasta lõpp.** Vaata käsuga `emta balance` saldot majandusaasta viimasel päeval ja käsuga `emta prepayment` ettemaksukonto liikumisi. Käsk `emta claims` näitab nõudeid tänase seisuga. Enne makse koostamist kontrolli maksu, perioodi ja kasutatavat ettemaksu.
+- **KMD ja TSD.** Võrdle toetatud vormingus faile ning kontrolli e-MTA-s eraldi esitatud versiooni ja esitamise kinnitust. KMD-d ega TSD-d selle tööriistaga esitada ei saa.
+- **INF 14 III osa.** Tehtu tööriist `get_inf14_status` kontrollib faili koostamise tingimusi. Käsk `emta inf14 status` võrdleb XML-faili e-MTA andmetega. Küsi impordiks ja esitamiseks eraldi nõusolekut. Kontrolli pärast esitamist vastuvõtukinnitust.
+
+Kui toimingu tulemus jääb ebaselgeks, kontrolli enne uut katset seisu portaalis. Hoia ekspordifailid, Smart-ID koodid, QR-koodid ja sisselogimislingid vestlusest ja logidest väljas.
+
 ## 1. Ehita tööriist
 
 Vaja on Giti, [Go versiooni 1.25.5 või uuemat](https://go.dev/dl/), Smart-ID-d, õigust ettevõtte deklaratsioone vaadata ja töötavat operatsioonisüsteemi võtmehoidlat. Linuxis sobib näiteks avatud GNOME Keyring.
@@ -183,3 +194,7 @@ Hoia mõlemad failid privaatsena. Käsud töötavad võrguühenduseta ja väljas
 ```
 
 Laadi KMD6 põhivorm alla e-MTA ingliskeelsest vaatest ZIP- või CSV-failina. Võrdlus hõlmab 24% määraga maksustatavaid tehinguid, sisendkäibemaksu, võimalikku kauba ühendusesisest soetamist ning tasumisele kuuluvat või enammakstud käibemaksu. Kontrolli KMD INF-i eraldi. TSD puhul laadi koondvormilt alla XML-fail. Võrrelda saab ainult üht esmast omakapitali sissemakset lisal 7, kui varasem saldo ja maksukohustus puuduvad. Erinevuse või toetamata vormingu korral lõpetab käsk töö veateatega.
+
+## Litsents ja kontaktid
+
+[Tehtu](https://tehtu.com/et/) (OÜ HMB tech) haldab seda [Stefano Amorelli loodud projekti](https://github.com/stefanoamorelli/estonia-ai-kit) edasiarendust. Tarkvara litsents on [GNU AGPLv3](./LICENSE). Vaata [autorluse ja litsentsi teavet](../../NOTICE.md). Litsentsi kohta kirjuta aadressil [legal@tehtu.com](mailto:legal@tehtu.com) ja turvaprobleemidest teata aadressil [security@tehtu.com](mailto:security@tehtu.com).

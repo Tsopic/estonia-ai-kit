@@ -5,10 +5,12 @@ authors:
     given-names: 'Stefano'
     orcid: 'https://orcid.org/0009-0004-4917-0999'
 title: 'Open Data MCP Server - Estonian Open Government Data Portal API'
-version: 1.0.0
-date-released: 2025-01-17
-url: 'https://github.com/stefanoamorelli/estonia-ai-kit/tree/main/mcp/open-data'
-repository-code: 'https://github.com/stefanoamorelli/estonia-ai-kit'
+url: 'https://github.com/tehtu/estonia-ai-kit/tree/main/mcp/open-data'
+repository-code: 'https://github.com/tehtu/estonia-ai-kit'
+contact:
+  - name: 'Tehtu (OÜ HMB tech)'
+    email: 'support@tehtu.app'
+    website: 'https://tehtu.com'
 license: AGPL-3.0
 keywords:
   - estonia

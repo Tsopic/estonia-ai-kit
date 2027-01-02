@@ -1,6 +1,6 @@
 # 🇪🇪Riigi Teataja RAG
 
-Part of the [Estonia AI Kit](https://github.com/stefanoamorelli/estonia-ai-kit) a collection of open-source AI tools for Estonian data.
+Part of the [Estonia AI Kit](https://github.com/tehtu/estonia-ai-kit) a collection of open-source AI tools for Estonian data.
 
 This package uses a FAISS-based vector database populated with the Estonian Constitution and, optionally, additional legislation. When a query is submitted, it retrieves the most relevant provisions and supplies them to ChatGPT (or any other LLM) as contextual material. This approach yields more accurate responses with precise §-level citations and reduces the risk of hallucinated or unsupported statements.
 
@@ -150,3 +150,5 @@ PRs welcome. Potential improvements include downloading additional laws, smarter
 ## Disclaimer
 
 This tool is for informational purposes only and does not constitute legal advice or create an attorney–client relationship. If you are involved in a legal matter or plan to appear in court, you should retain a licensed attorney. The tool’s sole purpose is to reduce the likelihood of inaccuracies in LLM's output.
+
+[Tehtu](https://tehtu.com) maintains this fork. See [license notices and contacts](../../NOTICE.md).

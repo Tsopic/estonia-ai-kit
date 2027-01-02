@@ -8,9 +8,12 @@ authors:
   - given-names: Stefano
     family-names: Amorelli
     email: stefano@amorelli.tech
-    orcid: 'https://orcid.org/0000-0000-0000-0000'
-repository-code: 'https://github.com/estonia-ai-kit/riigiteataja-rag'
-url: 'https://github.com/estonia-ai-kit'
+repository-code: 'https://github.com/tehtu/estonia-ai-kit'
+contact:
+  - name: 'Tehtu (OÜ HMB tech)'
+    email: 'support@tehtu.app'
+    website: 'https://tehtu.com'
+url: 'https://github.com/tehtu/estonia-ai-kit/tree/main/rag/riigiteataja'
 abstract: >-
   FAISS-powered Retrieval-Augmented Generation (RAG) pipeline
   for Estonian legal documents from Riigi Teataja. Enhances
@@ -28,5 +31,3 @@ keywords:
   - llm
   - chatgpt
 license: AGPL-3.0
-version: 0.1.0
-date-released: '2024-01-01'

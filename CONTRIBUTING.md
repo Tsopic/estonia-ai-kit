@@ -1,21 +1,12 @@
 # Contributing to Estonia AI Kit
 
-Thanks for your interest in contributing! 🇪🇪 This guide covers the two
-agreements every contribution must satisfy before it can be merged.
-
-## TL;DR
-
-1. **Sign off your commits** with `git commit -s` (Developer Certificate of
-   Origin).
-2. **Sign the CLA once** by commenting on your first pull request.
-
-This fork checks commit sign-offs in CI. Its CLA bot is disabled. The maintainer verifies the CLA manually before merging external contributions. The automated CLA instructions below apply upstream.
+[Tehtu](https://tehtu.com) maintains this fork under [AGPLv3](./LICENSE). Sign off every commit. For external contributions the maintainer also checks the existing contributor agreement manually. Contact [legal@tehtu.com](mailto:legal@tehtu.com) about the process before contributing if you have questions.
 
 ## 1. Developer Certificate of Origin (DCO)
 
 Every commit must carry a `Signed-off-by` line. This is your statement that you
 wrote the code (or otherwise have the right to submit it) under the project
-license — see [developercertificate.org](https://developercertificate.org).
+license. See [developercertificate.org](https://developercertificate.org).
 
 Add it automatically with the `-s` flag:
 
@@ -41,22 +32,13 @@ The **CI** workflow checks every commit in your PR for this trailer.
 
 ## 2. Contributor License Agreement (CLA)
 
-The DCO certifies _where the code came from_. The [CLA](./CLA.md) goes one step
-further: it grants the maintainer the rights needed to distribute, relicense,
-and commercialize the project (for example, to dual-license it). You keep the
-copyright to your contributions.
+The [original CLA](./CLA.md) names Stefano Amorelli as the recipient of its grants, including relicensing rights. The repository transfer does not change the agreement. Contributors retain copyright. See [the fork’s notices](./NOTICE.md).
 
-You only sign **once**. On your first pull request, an automated assistant will
-ask you to comment:
-
-> I have read the CLA Document and I hereby sign the CLA
-
-Your signature is recorded against your GitHub username and applies to all your
-future contributions.
+The automated CLA bot runs upstream only. If you have already signed upstream, identify the relevant public record in your pull request. For a first contribution, contact [legal@tehtu.com](mailto:legal@tehtu.com) for manual verification. Do not post private agreements or personal details in a public comment.
 
 ## Pull request checklist
 
 - [ ] Commits are signed off (`git commit -s`)
-- [ ] CLA signed (one-time, via PR comment)
+- [ ] Existing CLA verified manually for external contributions
 - [ ] Tests and linters pass locally (`npx nx affected --target=test,lint`)
 - [ ] The PR description explains **why** the change is needed

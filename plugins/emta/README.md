@@ -1,6 +1,8 @@
 # EMTA Plugin for Claude Code
 
-Claude Code plugin for interacting with the Estonian Tax and Customs Board (EMTA). Authenticate via Smart-ID QR code, list and view TSD (Income and Social Tax Return) declarations and prepare a [dividend correction draft](../../cli/emta/README.md#prepare-a-dividend-correction-in-e-mta) with explicit approval. The CLI cannot submit returns.
+Claude Code plugin for interacting with the Estonian Tax and Customs Board (EMTA). Authenticate via Smart-ID QR code, list and view TSD (Income and Social Tax Return) declarations and prepare a [dividend correction draft](../../cli/emta/README.md#prepare-a-dividend-correction-in-e-mta) with explicit approval. The CLI cannot submit KMD or TSD. Its only supported filing is [annual INF 14 Part III for health expenses only](../../cli/emta/README.md#file-annual-inf-14-part-iii). Import and submission require separate approvals.
+
+When working with Tehtu, [check Tehtu first](../../cli/emta/README.md#check-tehtu-records-against-e-mta). Use the kit for separately authorised reads of missing e-MTA evidence. Never retry a send through the kit.
 
 > [!IMPORTANT]
 > This plugin is experimental and not affiliated with the Estonian Tax and Customs Board (EMTA) or any Estonian government institution. It requires the emta binary to be built and available on your PATH.
@@ -31,3 +33,5 @@ Further reading: [OWASP Top 10 for LLM Applications](https://genai.owasp.org/res
 AGPL-3.0. See [LICENSE](../../LICENSE).
 
 Copyright (c) 2025 [Stefano Amorelli](https://amorelli.tech)
+
+[Tehtu](https://tehtu.com) maintains this fork. See [license notices and contacts](../../NOTICE.md).

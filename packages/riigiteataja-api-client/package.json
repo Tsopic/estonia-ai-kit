@@ -60,10 +60,12 @@
     "email": "stefano@amorelli.tech",
     "url": "https://amorelli.tech"
   },
+  "homepage": "https://github.com/tehtu/estonia-ai-kit",
+  "bugs": { "email": "support@tehtu.app" },
   "license": "AGPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/stefanoamorelli/estonia-ai-kit.git",
+    "url": "https://github.com/tehtu/estonia-ai-kit.git",
     "directory": "packages/riigiteataja-api-client"
   },
   "publishConfig": {

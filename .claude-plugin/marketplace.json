@@ -1,21 +1,21 @@
 {
   "name": "estonia-ai-kit",
   "owner": {
-    "name": "Stefano Amorelli",
-    "email": "stefano@amorelli.tech"
+    "name": "Tehtu (OÜ HMB tech)",
+    "email": "support@tehtu.app"
   },
   "metadata": {
     "description": "Claude Code plugins for Estonian digital services. Banking, tax, business registry, and more.",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "plugins": [
     {
       "name": "lhv",
       "source": "./plugins/lhv",
       "description": "LHV Bank CLI skill. Authenticate with Smart-ID, view accounts and transactions, switch between personal and business profiles, and make SEPA payments.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": { "name": "Stefano Amorelli" },
-      "repository": "https://github.com/stefanoamorelli/estonia-ai-kit",
+      "repository": "https://github.com/tehtu/estonia-ai-kit",
       "license": "AGPL-3.0",
       "keywords": ["banking", "lhv", "estonia", "smart-id", "sepa"],
       "category": "finance"
@@ -23,8 +23,8 @@
     {
       "name": "emta",
       "source": "./plugins/emta",
-      "description": "EMTA (Estonian Tax and Customs Board) CLI skill. Use Smart-ID in T3 Code, review TSD, annex 7, INF 1 and prepayment exports, and prepare unsubmitted dividend corrections.",
-      "version": "0.3.0",
+      "description": "Check e-MTA balances, prepayments, TSD and supported KMD exports. Prepare dividend correction drafts and handle separately approved annual INF 14 Part III filings.",
+      "version": "0.3.1",
       "author": { "name": "Stefano Amorelli" },
       "repository": "https://github.com/tehtu/estonia-ai-kit",
       "license": "AGPL-3.0",
@@ -34,7 +34,7 @@
     {
       "name": "rik",
       "description": "Check Estonian annual report status and prepare, reconcile and review a micro report with the e-Business Register portal.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "repository": "https://github.com/tehtu/estonia-ai-kit",
       "license": "AGPL-3.0",
       "source": "./plugins/rik",
