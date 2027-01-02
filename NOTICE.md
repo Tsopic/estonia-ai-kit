@@ -6,7 +6,7 @@ The software in this fork remains available under the [GNU Affero General Public
 
 ## Changes in this fork
 
-From December 2026 through 2 January 2027, contributors added e-MTA session and company checks, dated balances, prepayment statements, declaration comparisons, support for annual INF 14 Part III, and annual report tools for the e-Business Register. Tehtu also updated the guides, plugin metadata and CI. The [commit history](https://github.com/tehtu/estonia-ai-kit/commits/main/) records the authors and dates of individual changes.
+From December 2026 through 2 January 2027, contributors added e-MTA session and company checks, dated balances, prepayment statements, declaration comparisons, support for annual INF 14 Part III, and annual report tools for the e-Business Register. Tehtu also updated the guides, plugin metadata and CI. On 2 January 2027, Tehtu added automated builds and verification for release archives. The [commit history](https://github.com/tehtu/estonia-ai-kit/commits/main/) records the authors and dates of individual changes.
 
 ## Source and redistribution
 

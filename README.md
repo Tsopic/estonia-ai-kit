@@ -33,6 +33,14 @@ Keep Smart-ID codes, login links, credentials and tax files private. Authenticat
 
 You can use the kit without Tehtu. Install only the tools you need. These are separate connections to the relevant services, with their own authentication and permissions.
 
+### Download the e-MTA and LHV tools
+
+[GitHub Releases](https://github.com/tehtu/estonia-ai-kit/releases/latest) provides a ZIP for Linux, macOS (`darwin`) and Windows. Choose `amd64` for Intel or AMD and `arm64` for Apple silicon or another 64-bit ARM processor. Each ZIP contains both tools. Install only the ones you need.
+
+Download the ZIP and `SHA256SUMS` from the same release. Compare the full checksum for your file before extracting it. For example, on Linux run `sha256sum estonia-ai-kit-v1.2.0-linux-amd64.zip`. On macOS use `shasum -a 256` and on Windows use `Get-FileHash -Algorithm SHA256` with your own filename. Stop if the values differ.
+
+Extract to a directory you control. Run `./emta --help` or `./lhv --help` there (use `.exe` on Windows). The downloads include licence notices and a link to the exact source commit. The MCP servers and skills are in the source archive. Installation does not sign you in.
+
 ### Clone the repository
 
 ```sh

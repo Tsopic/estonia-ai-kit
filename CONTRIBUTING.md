@@ -42,3 +42,23 @@ The automated CLA bot runs upstream only. If you have already signed upstream, i
 - [ ] Existing CLA verified manually for external contributions
 - [ ] Tests and linters pass locally (`npx nx affected --target=test,lint`)
 - [ ] The PR description explains **why** the change is needed
+
+## GitHub Releases
+
+Update the root version in `package.json` and `package-lock.json` in a reviewed pull request. The public fork keeps its local-actions-only policy. Pull requests can test the archives without release permissions.
+
+After CI passes on the merged commit, tag the current `main` revision from a clean checkout. Use a new stable version for every release.
+
+```sh
+git fetch origin main
+test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || exit 1
+tag="v$(node -p "require('./package.json').version")"
+git tag -a "$tag" -m "Estonia AI Kit $tag"
+git push origin "refs/tags/$tag"
+```
+
+The tag starts the release workflow. It runs the tests, builds the six platform ZIPs, runs both Linux binaries with `--help` and compares the build with an independent rebuild on a fresh runner. The final step uses the short-lived GitHub token to create a draft, downloads and compares every file, then publishes. The tag must still point to the tip of `main`. No npm credentials or portal access are needed.
+
+For a local check, run `python3 -IB .github/release/test_build.py` and `python3 -IB .github/release/build.py --tag "$tag" --out "$PWD/../kit-downloads"` from the clean commit. Use the same Go version recorded in `SOURCE.txt` to reproduce a download.
+
+The workflow refuses to replace a release or resume an existing draft. Inspect failed drafts before taking action. Ship fixes under a new version. Never move a published tag.
