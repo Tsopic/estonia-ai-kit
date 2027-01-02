@@ -16,7 +16,7 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 
 ## About this fork
 
-[Tsopic/estonia-ai-kit](https://github.com/Tsopic/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
+[tehtu/estonia-ai-kit](https://github.com/tehtu/estonia-ai-kit) includes [upstream main at 241878c](https://github.com/stefanoamorelli/estonia-ai-kit/commit/241878cd3a6e15e685dce5c8d8f156e16bbc19ed) and [PR #17 through 560f0ac](https://github.com/stefanoamorelli/estonia-ai-kit/pull/17). It reads the current GovSSO login form, sends the requested language header and selects the represented person in WFM before opening TSD. Installing upstream with `@latest` may omit these fixes. This fork excludes the KMD changes in [PR #11](https://github.com/stefanoamorelli/estonia-ai-kit/pull/11).
 
 The CLI lists declarations, reads TSD summaries and supports selected annex tables, dated balances, current claims and online or local prepayment statements. It can also prepare an unsubmitted correction for one dividend that was never paid. The only supported filing is annual INF 14 part III. TSD corrections remain drafts. Selecting the represented person changes the portal session.
 
@@ -29,7 +29,7 @@ The CLI lists declarations, reads TSD summaries and supports selected annex tabl
 ## Build this fork
 
 ```sh
-git clone https://github.com/Tsopic/estonia-ai-kit.git
+git clone https://github.com/tehtu/estonia-ai-kit.git
 cd estonia-ai-kit/cli/emta
 go build -trimpath -o emta .
 ./emta --help

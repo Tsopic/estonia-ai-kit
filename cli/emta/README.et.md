@@ -7,7 +7,7 @@
 Vaja on Giti, [Go versiooni 1.25.5 või uuemat](https://go.dev/dl/), Smart-ID-d, õigust ettevõtte deklaratsioone vaadata ja töötavat operatsioonisüsteemi võtmehoidlat. Linuxis sobib näiteks avatud GNOME Keyring.
 
 ```sh
-git clone https://github.com/Tsopic/estonia-ai-kit.git
+git clone https://github.com/tehtu/estonia-ai-kit.git
 cd estonia-ai-kit/cli/emta
 go build -trimpath -o emta .
 ./emta --help

@@ -12,7 +12,7 @@ Follow the [CLI setup instructions](../../cli/emta/README.md) to build the fork.
 ## Install
 
 ```
-/plugin marketplace add Tsopic/estonia-ai-kit
+/plugin marketplace add tehtu/estonia-ai-kit
 /plugin install emta@estonia-ai-kit
 ```
 

@@ -2,12 +2,11 @@
 
 # 🏰 Estonia AI Kit 🇪🇪
 
+Maintained by [Tehtu](https://tehtu.com) · [Tehtu documentation](https://docs.tehtu.com/) · [Upstream project by Stefano Amorelli](https://github.com/stefanoamorelli/estonia-ai-kit)
+
 ![Estonia AI Kit](https://github.com/user-attachments/assets/3ba87546-da28-4b27-b3b8-05eba2d2c5a4)
 
 <sup><a href="https://unsplash.com/photos/snow-covered-brown-white-and-gray-concrete-castle-under-cloudy-skies-2OSEWkQHiGI">Photo by Ilya Orehov on Unsplash, modified with AI</a></sup>
-
-  <h3>🇪🇪 The Digital Nation's AI Toolkit</h3>
-  <p>Build AI-powered applications with Estonia's world-leading digital infrastructure</p>
 
 ![](https://badge.mcpx.dev?type=server&features=resources,tools 'MCP server with features')
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
@@ -23,25 +22,22 @@
 > [!NOTE]
 > This is a community-driven open source project and is not affiliated with, endorsed by, or connected to the Estonian government or any official Estonian institutions.
 
-**[e-MTA käsureatööriista eestikeelne juhend](./cli/emta/README.et.md)** · [EMTA CLI setup and fork details](./cli/emta/README.md)
+## Using Estonia AI Kit with Tehtu
 
-**[Majandusaasta aruande CLI ja MCP](./mcp/rik/ANNUAL.md)** · Check live filing status and prepare a micro report without the SQLite download.
+Start in [Tehtu](https://tehtu.app) or [connect your agent to Tehtu MCP](https://docs.tehtu.com/CLAUDE_GUIDE). If a check needs information that Tehtu cannot retrieve, use this fork to verify it against e-MTA or the e-Business Register. The kit runs separately and needs its own setup and permissions.
 
-## 🌍 The Estonian Digital Revolution
+| What you need to check | Where to start |
+| --- | --- |
+| Tax balances on a specific date, claims, prepayments or submitted TSDs | [e-MTA CLI](./cli/emta/README.md) · [Eestikeelne juhend](./cli/emta/README.et.md) |
+| A simple KMD main form or an initial equity contribution on TSD Annex 7 | Compare the local XML with an [e-MTA export](./cli/emta/README.md#compare-local-returns-with-e-mta-exports). Check KMD INF separately. |
+| Annual INF 14 Part III for health expenses only | [Check the XML and existing return](./cli/emta/README.md#file-annual-inf-14-part-iii) before importing. Ask for approval before import and again before filing. Verify the receipt. |
+| Annual report status or a supported micro-entity report | [RIK CLI and MCP](./mcp/rik/ANNUAL.md) check the public record and compare draft figures. Sign and submit in the registry portal. |
 
-Picture this: A country where 99% of government services are online. Where you can establish a company in 18 minutes. Where blockchain secures healthcare records, and every citizen has a digital identity that works seamlessly across all services. This isn't science fiction—this is Estonia today.
-
-Since the early 1990s, Estonia has transformed itself into one of the world's most digitally advanced societies. Starting fresh with modern infrastructure and forward-thinking policies, the country built its services digital-first from the ground up. Today, Estonia stands as a model for digital governance:
-
-- **3 minutes** to file taxes online (with 98% of citizens doing so) <sup>[1](https://e-estonia.com/)</sup>
-- **2% of GDP** saved annually through digital governance <sup>[2](https://e-estonia.com/)</sup>
-- **120,000+ e-Residents** from 170+ countries running EU companies remotely <sup>[3](https://www.e-resident.gov.ee/)</sup>
-- **99.9%** of banking transactions happen online <sup>[4](https://e-estonia.com/)</sup>
-- **X-Road** data exchange platform processes 900+ million transactions yearly <sup>[5](https://x-road.global/)</sup>
+Verify the company’s registry code and reporting period first. Stop if the company, status or figures are unclear. Keep Smart-ID codes, login links and tax files private. A matching export alone does not prove filing. The e-MTA CLI cannot submit KMD or TSD.
 
 ## 📖 What is Estonia AI Kit?
 
-Estonia AI Kit connects your AI applications directly to Estonian government services, open data, and digital infrastructure. It includes **MCP servers** for AI integration, **CLI tools** for direct terminal access, and **skills** for AI coding agents (like Claude Code) to interact with authenticated services.
+Estonia AI Kit provides **MCP servers**, **command-line tools** and **agent skills** for working with Estonian public data, government services and banking.
 
 ### 🎯 What is MCP?
 
@@ -57,7 +53,7 @@ This toolkit covers **government services** (tax, business registry, legal data,
 | --------------------------------------------------------- | --------------------------------------------- | ----------- | -------- | ------------ |
 | [`@estonia-ai-kit/rik-mcp-server`](./mcp/rik)             | Estonian Business Register (RIK)              | MCP Server  | None     | 🔶 WIP       |
 | [`@estonia-ai-kit/open-data-mcp-server`](./mcp/open-data) | Statistics Estonia / Open Data Portal         | MCP Server  | None     | 🔶 WIP       |
-| [`cli/emta`](./cli/emta)                                  | Tax & Customs Board (EMTA) - TSD declarations | CLI / Skill | Smart-ID | Experimental |
+| [`cli/emta`](./cli/emta)                                  | e-MTA tax records and annual INF 14 Part III | CLI / Skill | Smart-ID | Experimental |
 | [`rag/riigiteataja`](./rag/riigiteataja)                  | Estonian Legal Document RAG pipeline          | RAG         | None     | 🔶 WIP       |
 | [`@estonia-ai-kit/shared`](./packages/shared)             | Shared utilities and types                    | Library     | -        | ✅ Ready     |
 
@@ -76,11 +72,11 @@ This toolkit covers **government services** (tax, business registry, legal data,
 
 ```bash
 # Install the EMTA CLI from this fork with Go 1.25.5 or later
-git clone https://github.com/Tsopic/estonia-ai-kit.git
+git clone https://github.com/tehtu/estonia-ai-kit.git
 (cd estonia-ai-kit/cli/emta && go install .)
 
-# Install the LHV CLI
-go install github.com/stefanoamorelli/estonia-ai-kit/cli/lhv@latest
+# Optional LHV CLI (Go 1.25.6 or later)
+(cd estonia-ai-kit/cli/lhv && go install .)
 ```
 
 **EMTA** (Tax & Customs):
@@ -134,14 +130,15 @@ This repository includes a [Claude Code plugin marketplace](https://docs.anthrop
 
 ```bash
 # Add the marketplace (one-time setup)
-/plugin marketplace add Tsopic/estonia-ai-kit
+/plugin marketplace add tehtu/estonia-ai-kit
 
 # Install a plugin (e.g., LHV Bank or EMTA)
 /plugin install lhv@estonia-ai-kit
 /plugin install emta@estonia-ai-kit
+/plugin install rik@estonia-ai-kit
 ```
 
-Each plugin bundles a skill file that teaches Claude Code how to use the corresponding CLI tool. The CLI binary must be installed separately (see Quick Start above).
+Each plugin bundles a skill file that teaches Claude Code how to use the corresponding CLI tool. Install each CLI separately. For annual reports, follow the [RIK build and setup instructions](./mcp/rik/ANNUAL.md).
 
 ## 🛠️ Project Structure
 
@@ -155,7 +152,8 @@ estonia-ai-kit/
 │   └── open-data/             # Statistics Estonia
 ├── plugins/                   # Claude Code plugin marketplace
 │   ├── emta/                  # EMTA plugin + skill
-│   └── lhv/                   # LHV plugin + skill
+│   ├── lhv/                   # LHV plugin + skill
+│   └── rik/                   # Annual report plugin + skill
 ├── packages/                  # Shared TypeScript libraries
 │   ├── shared/                # Common utilities
 │   └── riigiteataja-api-client/
@@ -178,13 +176,13 @@ estonia-ai-kit/
 
 ### Prerequisites
 
-- [Node.js 20+](https://nodejs.org/) and [Bun 1.0+](https://bun.sh/) — for MCP servers and TS packages
-- [Go 1.21+](https://go.dev/) — for CLI tools
+- [Node.js 22.12+](https://nodejs.org/) and [Bun 1.0+](https://bun.sh/) for MCP servers and TS packages
+- [Go 1.25.6+](https://go.dev/) for CLI tools
 
 ### Setup
 
 ```bash
-git clone https://github.com/stefanoamorelli/estonia-ai-kit.git
+git clone https://github.com/tehtu/estonia-ai-kit.git
 cd estonia-ai-kit
 
 # TypeScript packages
@@ -192,8 +190,8 @@ bun install
 bun run build
 
 # Go CLI tools
-cd cli/emta && go build -o emta .
-cd cli/lhv && make install
+(cd cli/emta && go build -o emta .)
+(cd cli/lhv && make install)
 ```
 
 ### Testing

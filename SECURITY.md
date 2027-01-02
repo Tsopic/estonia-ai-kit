@@ -41,7 +41,7 @@ We will acknowledge your report within _7 business days_ and aim to resolve conf
 - Encourage signed commits and signed release tags.
 - Avoid force-pushes and direct commits to protected branches.
 
-### CI in the Tsopic fork
+### CI in the Tehtu fork
 
 The single verification job checks the exact public commit on a disposable GitHub-hosted runner. It requests no token permissions, fetches anonymously and runs tests without passing the Actions environment. It checks both Go CLIs and builds and tests TypeScript when affected. Publishing, deployments, automated PR changes and external uploads are disabled.
 
