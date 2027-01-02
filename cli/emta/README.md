@@ -5,7 +5,7 @@
 CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smart-ID QR code and reads TSD declarations, dated balances, current claims and prepayment statements.
 
 > [!IMPORTANT]
-> **Unofficial, open source & experimental.** This is a community-driven project, part of [Estonia AI Kit](https://github.com/stefanoamorelli/estonia-ai-kit). It is not affiliated with, endorsed by, or connected to the Estonian Tax and Customs Board (EMTA) or any Estonian government institution. It relies on undocumented web interfaces (HTML parsing, internal redirect chains) that **can break at any time** without notice. Sessions expire after ~30 minutes. Use at your own risk. The authors accept no liability for any issues arising from its use.
+> **Unofficial, open source & experimental.** This is a community-driven project, part of [Estonia AI Kit](https://github.com/tehtu/estonia-ai-kit). It is not affiliated with, endorsed by, or connected to the Estonian Tax and Customs Board (EMTA) or any Estonian government institution. It relies on undocumented web interfaces (HTML parsing, internal redirect chains) that **can break at any time** without notice. Sessions expire after ~30 minutes. Use at your own risk. The authors accept no liability for any issues arising from its use.
 
 > [!WARNING]
 > **Security considerations for agentic use.** If you use this CLI as a skill for an AI agent (e.g., via shell access), be aware that you are granting the agent access to an authenticated government session containing sensitive tax data. Always review agent actions before approving them, and understand the risks of prompt injection and tool misuse in agentic workflows. Read more about agentic AI security:
@@ -13,6 +13,17 @@ CLI for Estonian Tax and Customs Board (EMTA) e-services. Authenticates via Smar
 > - [OWASP Top 10 for LLM & Generative AI](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
 > - [OWASP Agentic AI Threats and Mitigations](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/)
 > - [MCP Security: Tool Poisoning Attacks (Invariant Labs)](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)
+
+## Check Tehtu records against e-MTA
+
+Start with [Tehtu MCP](https://docs.tehtu.com/CLAUDE_GUIDE#estonia-ai-kit), then check the Tehtu app or authorised Tehtu CLI. Use this separate tool when e-MTA must supply the missing evidence. You can also check the official portal yourself. A Tehtu connection grants no e-MTA access.
+
+1. Match the company’s registry code and the payment or tax period in both systems. Keep `--company` on financial reads. If the company changes, verify the new selection in e-MTA too. Stop if access is denied or the identity is unclear.
+2. For year-end, use [dated balances](#dated-balances-and-current-claims) and [prepayment movements](#online-prepayment-statements). Current claims cannot establish the balance on a past date. Before a payment, verify the exact tax, period and available credit.
+3. For a manually uploaded KMD or TSD, [compare supported exports](#compare-local-returns-with-e-mta-exports). Check the submitted version and confirmation in e-MTA separately. This CLI cannot file KMD or TSD.
+4. For [annual INF 14 Part III](#file-annual-inf-14-part-iii), Tehtu’s `get_inf14_status` checks export requirements. The kit’s `emta inf14 status` checks the portal against your XML. Permission to review covers neither import nor submission. Verify each separately and check the receipt before reporting success.
+
+Never switch tools to retry an uncertain write. Keep private exports, Smart-ID codes, QR images and login links out of chat and logs.
 
 ## About this fork
 
@@ -204,12 +215,6 @@ These checks use local fixtures and help text. Install Node.js to include the QR
 
 5. **Account data**. The settlements service uses a separate session token and verifies the represented company. The dashboard check also requires the portal principal to match. The commands reject incomplete lists and missing monetary fields. When a statement is too large, request shorter date ranges. Keep PDF and JSON exports private.
 
-## License
-
-AGPL-3.0. See [LICENSE](./LICENSE).
-
-Copyright (c) 2025 Stefano Amorelli
-
 ## Compare local returns with e-MTA exports
 
 Keep both files private. The following commands run offline and print the matched fields as JSON. Confirm the submission status separately in e-MTA.
@@ -220,3 +225,11 @@ Keep both files private. The following commands run offline and print the matche
 ```
 
 For KMD6, download the main form in English as a ZIP or CSV. The comparison covers 24% transactions, input VAT, optional EU goods and the resulting tax or overpayment. Check the VAT INF annexes separately. For TSD, export XML from the summary. Only a single initial equity contribution on annex 7 is supported, with zero tax and no previous balance. A mismatch or unsupported layout exits with an error.
+
+## License
+
+AGPL-3.0. See [LICENSE](./LICENSE).
+
+Copyright (c) 2025 Stefano Amorelli
+
+[Tehtu](https://tehtu.com) maintains this fork. See [license notices and contacts](../../NOTICE.md).

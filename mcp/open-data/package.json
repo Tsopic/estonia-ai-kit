@@ -16,10 +16,12 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
+  "homepage": "https://github.com/tehtu/estonia-ai-kit",
+  "bugs": { "email": "support@tehtu.app" },
   "license": "AGPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/stefanoamorelli/estonia-ai-kit.git",
+    "url": "https://github.com/tehtu/estonia-ai-kit.git",
     "directory": "mcp/open-data"
   },
   "keywords": [

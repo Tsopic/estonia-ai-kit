@@ -1,12 +1,12 @@
 {
   "name": "emta",
-  "description": "EMTA (Estonian Tax and Customs Board) CLI skill. Use Smart-ID in T3 Code, review TSD, annex 7, INF 1 and prepayment exports, and prepare unsubmitted dividend corrections.",
-  "version": "0.3.0",
+  "description": "Check e-MTA balances, prepayments, TSD and supported KMD exports. Prepare dividend correction drafts and handle separately approved annual INF 14 Part III filings.",
+  "version": "0.3.1",
   "author": {
     "name": "Stefano Amorelli",
     "email": "stefano@amorelli.tech"
   },
-  "homepage": "https://amorelli.tech",
+  "homepage": "https://github.com/tehtu/estonia-ai-kit",
   "repository": "https://github.com/tehtu/estonia-ai-kit",
   "license": "AGPL-3.0"
 }

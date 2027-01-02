@@ -8,14 +8,9 @@ This project follows the **Tallinn Secure Software Practices for OSS**, develope
 
 ## Reporting Security Issues
 
-If you discover a security vulnerability, please report it privately and responsibly.  
-Do not create a public GitHub issue.
+Report vulnerabilities in the Tehtu fork privately to [security@tehtu.com](mailto:security@tehtu.com). Include the affected version, what happened and a minimal example using invented data. Keep credentials, private URLs and financial records out of the report. Do not post security details in a public issue.
 
-**Contact:**
-
-- Email: `stefano@amorelli.tech`
-
-We will acknowledge your report within _7 business days_ and aim to resolve confirmed issues within 90 days or faster, depending on severity. Credit will be given unless anonymity is requested.
+See [Tehtu’s security contact page](https://tehtu.com/security) for disclosure guidance.
 
 ---
 
@@ -97,5 +92,5 @@ Unsigned or anonymous commits may be flagged and rejected in pull requests, espe
 
 ---
 
-**Maintained by:** The OWASP Tallinn Chapter  
+**Security baseline by the OWASP Tallinn Chapter.**
 For updates or suggestions, visit: [https://owasp.org/www-chapter-tallinn](https://owasp.org/www-chapter-tallinn)

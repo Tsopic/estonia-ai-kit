@@ -2,7 +2,7 @@
 
 # 🏰 Estonia AI Kit 🇪🇪
 
-Maintained by [Tehtu](https://tehtu.com) · [Tehtu documentation](https://docs.tehtu.com/) · [Upstream project by Stefano Amorelli](https://github.com/stefanoamorelli/estonia-ai-kit)
+Maintained by [Tehtu](https://tehtu.com) · [Tehtu documentation](https://docs.tehtu.com/) · [AGPLv3 and contacts](./NOTICE.md) · [Upstream project by Stefano Amorelli](https://github.com/stefanoamorelli/estonia-ai-kit)
 
 ![Estonia AI Kit](https://github.com/user-attachments/assets/3ba87546-da28-4b27-b3b8-05eba2d2c5a4)
 
@@ -31,7 +31,7 @@ Start in [Tehtu](https://tehtu.app) or [connect your agent to Tehtu MCP](https:/
 | Tax balances on a specific date, claims, prepayments or submitted TSDs | [e-MTA CLI](./cli/emta/README.md) · [Eestikeelne juhend](./cli/emta/README.et.md) |
 | A simple KMD main form or an initial equity contribution on TSD Annex 7 | Compare the local XML with an [e-MTA export](./cli/emta/README.md#compare-local-returns-with-e-mta-exports). Check KMD INF separately. |
 | Annual INF 14 Part III for health expenses only | [Check the XML and existing return](./cli/emta/README.md#file-annual-inf-14-part-iii) before importing. Ask for approval before import and again before filing. Verify the receipt. |
-| Annual report status or a supported micro-entity report | [RIK CLI and MCP](./mcp/rik/ANNUAL.md) check the public record and compare draft figures. Sign and submit in the registry portal. |
+| Annual report status or a supported micro-entity report | [RIK CLI and MCP](./mcp/rik/README.md#verify-an-annual-report-prepared-in-tehtu) · [Eestikeelne juhend](./mcp/rik/ANNUAL.md). Check the public record and compare draft figures. Sign and submit in the registry portal. |
 
 Verify the company’s registry code and reporting period first. Stop if the company, status or figures are unclear. Keep Smart-ID codes, login links and tax files private. A matching export alone does not prove filing. The e-MTA CLI cannot submit KMD or TSD.
 
@@ -215,30 +215,12 @@ npx nx test shared
 
 ## 🤝 Contributing
 
-PRs and issues welcome.
-
-Fork → Branch → Commit → Push → PR
+Read the [contribution guide](./CONTRIBUTING.md) before opening a pull request. Send security reports privately using the [security policy](./SECURITY.md).
 
 ## ⚖️ License
 
-This open-source project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. This means:
+This fork remains under the [GNU Affero General Public License v3.0](./LICENSE). See [licensing, source and attribution](./NOTICE.md) for the changes in this fork and the obligations for modified versions.
 
-- ✅ You can use, modify, and distribute this software
-- ✅ If you modify and distribute it, you must release your changes under AGPL-3.0
-- ✅ If you run a modified version on a server, you must provide the source code to users
-- 📄 See the [LICENSE](./LICENSE) file for full details
+Copyright © 2025 [Stefano Amorelli](https://amorelli.tech). Subsequent contributions remain with their respective authors.
 
-For commercial licensing options or other licensing inquiries, please contact **stefano@amorelli.tech**.
-
----
-
-<div align="center">
-  <p>
-    <strong>Copyright © 2025 Stefano Amorelli</strong><br>
-    Released under the GNU Affero General Public License v3.0<br>
-    <a href="https://amorelli.tech">amorelli.tech</a> • <a href="mailto:stefano@amorelli.tech">stefano@amorelli.tech</a><br>
-    <br>
-    Made with ❤️ in Tallinn for Estonia's digital future 🇪🇪<br>
-    Enjoy! 🎉
-  </p>
-</div>
+[Tehtu](https://tehtu.com) (OÜ HMB tech) maintains this fork. Contact [legal@tehtu.com](mailto:legal@tehtu.com) about licensing or [support@tehtu.app](mailto:support@tehtu.app) for help.

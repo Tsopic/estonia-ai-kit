@@ -2,12 +2,28 @@
 
 **[Majandusaasta aruande CLI ja MCP](./ANNUAL.md)** · Check live filing status and prepare a micro report without the SQLite download.
 
+## Verify an annual report prepared in Tehtu
+
+Start with [Tehtu’s annual report guide](https://docs.tehtu.com/ANNUAL_REPORT_GUIDE). Check `list_annual_report_years` and `get_annual_report_readiness` in Tehtu. If you need public filing evidence, use this kit’s separate RIK server. No SQLite download or sign-in is needed for the public status check.
+
+With Node.js 22.12 or later, run these commands from the repository root.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build --workspace mcp/rik
+node mcp/rik/dist/annual/cli.js annual --help
+```
+
+For MCP, start `node mcp/rik/dist/index.js --annual-only`. Call `get_annual_report_status` with `registryCode`, `start` and `end` for the exact financial year. For `VALID`, keep the filing date and check the portal receipt. For `NOT_FILED`, check existing drafts and pending submissions before creating anything. For `UNKNOWN` or a failed lookup, stop and check the register directly.
+
+An Andmesild draft may already exist. For supported micro reports, use `compare_micro_report` with independently read portal figures for both years. Keep financial files private. A board member reviews and signs in the portal. Submit separately and retain the accepted report and receipt. See the [annual report guide in Estonian](./ANNUAL.md) for supported forms and limits.
+
 ## Estonian Business Register MCP Server
 
 Connect AI assistants to Estonia's Business Register (Äriregister) with a comprehensive dataset of Estonian companies and board members in a blazing-fast SQLite database.
 
 > [!NOTE]
-> Part of the [Estonia AI Kit](https://github.com/stefanoamorelli/estonia-ai-kit) monorepo - The Digital Nation's AI Toolkit
+> Part of the [Estonia AI Kit](https://github.com/tehtu/estonia-ai-kit) monorepo - The Digital Nation's AI Toolkit
 
 > [!IMPORTANT]
 > **New in v1.1.0**: SQLite database with extensive company and board member data for instant queries!
@@ -16,7 +32,7 @@ Connect AI assistants to Estonia's Business Register (Äriregister) with a compr
 
 ## 🚀 Quick Start
 
-### Step 1: Download and Build Database (Required - One Time)
+### Step 1: Build the database for local company searches
 
 ```bash
 cd mcp/rik
@@ -173,28 +189,12 @@ sqlite3 .rik-data/rik_data.db "SELECT COUNT(*) FROM board_members;"
 
 ## 📦 Part of Estonia AI Kit
 
-This package is part of the [Estonia AI Kit](https://github.com/stefanoamorelli/estonia-ai-kit) monorepo. For complete documentation, contributing guidelines, and additional tools, visit the main repository.
+This package is part of the [Estonia AI Kit](https://github.com/tehtu/estonia-ai-kit) monorepo. For complete documentation, contributing guidelines, and additional tools, visit the main repository.
 
 ## ⚖️ License
 
-This open-source project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. This means:
+This fork remains under the [GNU Affero General Public License v3.0](../../LICENSE). See [licensing, source and attribution](../../NOTICE.md) for the changes in this fork and the obligations for modified versions.
 
-- ✅ You can use, modify, and distribute this software
-- ✅ If you modify and distribute it, you must release your changes under AGPL-3.0
-- ✅ If you run a modified version on a server, you must provide the source code to users
-- 📄 See the [LICENSE](../../LICENSE) file for full details
+Copyright © 2025 [Stefano Amorelli](https://amorelli.tech). Subsequent contributions remain with their respective authors.
 
-For commercial licensing options or other licensing inquiries, please contact **stefano@amorelli.tech**.
-
----
-
-<div align="center">
-  <p>
-    <strong>Copyright © 2025 Stefano Amorelli</strong><br>
-    Released under the GNU Affero General Public License v3.0<br>
-    <a href="https://amorelli.tech">amorelli.tech</a> • <a href="mailto:stefano@amorelli.tech">stefano@amorelli.tech</a><br>
-    <br>
-    Made with ❤️ in Tallinn for Estonia's digital future 🇪🇪<br>
-    Enjoy! 🎉
-  </p>
-</div>
+[Tehtu](https://tehtu.com) (OÜ HMB tech) maintains this fork. Contact [legal@tehtu.com](mailto:legal@tehtu.com) about licensing or [support@tehtu.app](mailto:support@tehtu.app) for help.

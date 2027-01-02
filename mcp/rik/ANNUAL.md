@@ -2,6 +2,14 @@
 
 Käsureatööriist ja MCP kasutavad samu kontrolle. Avaliku registrikaardi päringuks pole vaja andmebaasi ega sisselogimist. Aruande koostamiseks jäävad andmed kohalikku protsessi. MCP kasutamisel näeb sisendit ka MCP klient. Ära saada isikuandmeid, ligipääsuvõtmeid ega brauseri sisu logidesse.
 
+## Kontrolli Tehtus koostatud aruannet
+
+Vaata esmalt [Tehtus](https://docs.tehtu.com/et/ANNUAL_REPORT_GUIDE) aruande ajalugu ja valmidust. Tehtu MCP tööriistad `list_annual_report_years` ja `get_annual_report_readiness` aitavad valida perioodi ning leida koostamist takistavad vead. Kui vajad avaliku registri kinnitust, kasuta siin kirjeldatud tööriista `get_annual_report_status` sama registrikoodi ning majandusaasta algus- ja lõppkuupäevaga.
+
+Kui Andmesild on mustandi juba saatnud, ava see e-äriregistris ning kontrolli ka pooleliolevaid ja menetluses olevaid aruandeid. Ära loo teist mustandit. Võrdle mõlema aasta näitajaid portaali salvestatud andmetega. Juhatuse liige kontrollib ja allkirjastab aruande ise. Esitamine on eraldi toiming. Säilita lõplik aruanne ja registri vastuvõtukinnitus.
+
+[Tehtu](https://tehtu.com/et/) haldab seda edasiarendust [AGPLv3 litsentsi](../../NOTICE.md) alusel.
+
 ## Paigaldamine
 
 Kasuta Node.js 22.12 või uuemat versiooni. Käivita hoidla juurkaustas järgmised käsud.
