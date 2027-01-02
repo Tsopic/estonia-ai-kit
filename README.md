@@ -1,226 +1,135 @@
-<div align="center">
+<p align="center">
+  <a href="https://tehtu.com"><img src=".github/assets/tehtu.png" alt="Tehtu" width="80" height="80"></a>
+</p>
 
-# 🏰 Estonia AI Kit 🇪🇪
+# Estonia AI Kit
 
-Maintained by [Tehtu](https://tehtu.com) · [Tehtu documentation](https://docs.tehtu.com/) · [AGPLv3 and contacts](./NOTICE.md) · [Upstream project by Stefano Amorelli](https://github.com/stefanoamorelli/estonia-ai-kit)
+MCP servers, command-line tools and agent skills for Estonian tax records, the Business Register, public data and banking. Maintained by [Tehtu](https://tehtu.com), based on [Stefano Amorelli’s upstream project](https://github.com/stefanoamorelli/estonia-ai-kit).
 
-![Estonia AI Kit](https://github.com/user-attachments/assets/3ba87546-da28-4b27-b3b8-05eba2d2c5a4)
+## Use with Tehtu
 
-<sup><a href="https://unsplash.com/photos/snow-covered-brown-white-and-gray-concrete-castle-under-cloudy-skies-2OSEWkQHiGI">Photo by Ilya Orehov on Unsplash, modified with AI</a></sup>
+Start in [Tehtu](https://tehtu.app) or [connect your agent to Tehtu MCP](https://docs.tehtu.com/CLAUDE_GUIDE). When a check needs information Tehtu cannot retrieve, use this kit to verify it against e-MTA or the e-Business Register. The kit runs separately and needs its own setup and permissions.
 
-![](https://badge.mcpx.dev?type=server&features=resources,tools 'MCP server with features')
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Go](https://img.shields.io/badge/Go-1.25.6+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-Ready-5E45CE?logo=anthropic&logoColor=white)](https://claude.ai)
-[![VS Code](https://img.shields.io/badge/VS_Code-Compatible-0098FF?logo=visualstudiocode&logoColor=white)](https://code.visualstudio.com/)
-[![Nx](https://img.shields.io/badge/Nx-Monorepo-143055?logo=nx&logoColor=white)](https://nx.dev)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+- [Tehtu setup and Estonia AI Kit guide](https://docs.tehtu.com/CLAUDE_GUIDE#estonia-ai-kit)
+- [Tehtu agent plugins](https://github.com/tehtu/plugins)
+- [Standalone setup](#standalone-setup)
 
-</div>
-
-> [!NOTE]
-> This is a community-driven open source project and is not affiliated with, endorsed by, or connected to the Estonian government or any official Estonian institutions.
-
-## Using Estonia AI Kit with Tehtu
-
-Start in [Tehtu](https://tehtu.app) or [connect your agent to Tehtu MCP](https://docs.tehtu.com/CLAUDE_GUIDE). If a check needs information that Tehtu cannot retrieve, use this fork to verify it against e-MTA or the e-Business Register. The kit runs separately and needs its own setup and permissions.
-
-| What you need to check | Where to start |
+| Task | Guide |
 | --- | --- |
-| Tax balances on a specific date, claims, prepayments or submitted TSDs | [e-MTA CLI](./cli/emta/README.md) · [Eestikeelne juhend](./cli/emta/README.et.md) |
-| A simple KMD main form or an initial equity contribution on TSD Annex 7 | Compare the local XML with an [e-MTA export](./cli/emta/README.md#compare-local-returns-with-e-mta-exports). Check KMD INF separately. |
-| Annual INF 14 Part III for health expenses only | [Check the XML and existing return](./cli/emta/README.md#file-annual-inf-14-part-iii) before importing. Ask for approval before import and again before filing. Verify the receipt. |
-| Annual report status or a supported micro-entity report | [RIK CLI and MCP](./mcp/rik/README.md#verify-an-annual-report-prepared-in-tehtu) · [Eestikeelne juhend](./mcp/rik/ANNUAL.md). Check the public record and compare draft figures. Sign and submit in the registry portal. |
+| Check tax balances on a specific date, claims, prepayments or submitted TSDs | [e-MTA guide](./cli/emta/README.md) · [Eestikeelne juhend](./cli/emta/README.et.md) |
+| Compare a simple KMD main form or an initial equity contribution on TSD Annex 7 | [Compare local XML with an e-MTA export](./cli/emta/README.md#compare-local-returns-with-e-mta-exports). Check KMD INF separately. |
+| Prepare annual INF 14 Part III for health expenses only | [Check the XML and existing return](./cli/emta/README.md#file-annual-inf-14-part-iii) |
+| Check annual report status or prepare a supported micro-entity report | [RIK guide](./mcp/rik/README.md#verify-an-annual-report-prepared-in-tehtu) · [Eestikeelne juhend](./mcp/rik/ANNUAL.md) |
 
-Verify the company’s registry code and reporting period first. Stop if the company, status or figures are unclear. Keep Smart-ID codes, login links and tax files private. A matching export alone does not prove filing. The e-MTA CLI cannot submit KMD or TSD.
+Confirm the company’s registry code and reporting period before each check. Stop if the company, status or figures are unclear.
 
-## 📖 What is Estonia AI Kit?
+### Approvals and safety
 
-Estonia AI Kit provides **MCP servers**, **command-line tools** and **agent skills** for working with Estonian public data, government services and banking.
+Authentication, importing, signing and filing are separate actions. Ask for approval before an INF 14 import and again before filing. Verify the exported draft against the original XML and check the filing receipt. For annual reports, check existing drafts and pending submissions first, compare both years with independently read portal figures, then have a board member review and sign in the registry portal. Submit separately and retain the accepted report and receipt.
 
-### 🎯 What is MCP?
+Keep Smart-ID codes, login links, credentials and tax files private. Authenticated tools act as you and can access your data. A matching export alone does not prove filing. The e-MTA CLI cannot submit KMD or TSD. Check the [service guides](#use-with-tehtu) for supported forms and limits.
 
-Model Context Protocol (MCP) is an open protocol that standardizes how AI applications connect with external data sources and tools. Estonia AI Kit implements MCP servers for various Estonian services, making them accessible to AI models like Claude, GPT, and others.
+## Standalone setup
 
-## 📦 What's Included
+You can use the kit without Tehtu. Install only the tools you need. These are separate connections to the relevant services, with their own authentication and permissions.
 
-This toolkit covers **government services** (tax, business registry, legal data, statistics) and **private sector services** (banking). Some require personal authentication via Smart-ID/ID-card.
+### Clone the repository
 
-### 🏛️ Government Services
-
-| Package                                                   | Description                                   | Type        | Auth     | Status       |
-| --------------------------------------------------------- | --------------------------------------------- | ----------- | -------- | ------------ |
-| [`@estonia-ai-kit/rik-mcp-server`](./mcp/rik)             | Estonian Business Register (RIK)              | MCP Server  | None     | 🔶 WIP       |
-| [`@estonia-ai-kit/open-data-mcp-server`](./mcp/open-data) | Statistics Estonia / Open Data Portal         | MCP Server  | None     | 🔶 WIP       |
-| [`cli/emta`](./cli/emta)                                  | e-MTA tax records and annual INF 14 Part III | CLI / Skill | Smart-ID | Experimental |
-| [`rag/riigiteataja`](./rag/riigiteataja)                  | Estonian Legal Document RAG pipeline          | RAG         | None     | 🔶 WIP       |
-| [`@estonia-ai-kit/shared`](./packages/shared)             | Shared utilities and types                    | Library     | -        | ✅ Ready     |
-
-### 🏦 Private Sector Services
-
-| Package                | Description                                 | Type        | Auth     | Status     |
-| ---------------------- | ------------------------------------------- | ----------- | -------- | ---------- |
-| [`cli/lhv`](./cli/lhv) | LHV Bank - accounts, transactions, payments | CLI / Skill | Smart-ID | ✅ Working |
-
-> [!IMPORTANT]
-> **CLI tools that require authentication** (Smart-ID, ID-card) authenticate as _you_ and access _your_ data. Sessions expire after ~30 minutes.
-
-## 🚀 Quick Start
-
-### CLI Tools / Skills
-
-```bash
-# Install the EMTA CLI from this fork with Go 1.25.5 or later
+```sh
 git clone https://github.com/tehtu/estonia-ai-kit.git
-(cd estonia-ai-kit/cli/emta && go install .)
-
-# Optional LHV CLI (Go 1.25.6 or later)
-(cd estonia-ai-kit/cli/lhv && go install .)
+cd estonia-ai-kit
 ```
 
-**EMTA** (Tax & Customs):
+Run the following commands from this repository root unless a guide says otherwise.
 
-```bash
-emta login --qr-window         # Rotating Smart-ID QR in the local browser
-emta tsd list                  # List your TSD declarations
-emta tsd show 123456           # Replace 123456 with the ID from the list
-emta logout                    # Remove the local session
+### e-MTA and LHV command-line tools
+
+Use Go 1.25.5 or later for e-MTA, or Go 1.25.6 or later for both tools. Ensure your Go binary installation directory is on `PATH`.
+
+```sh
+(cd cli/emta && go install .)
+
+# Optional banking CLI
+(cd cli/lhv && go install .)
 ```
 
-**LHV Bank**:
+Replace the sample registry code and year with the company and period you intend to check. Verify the selected company before reading its records.
 
-```bash
-lhv auth --interactive             # Authenticate via Smart-ID
-lhv get-accounts                   # List accounts
-lhv get-transactions               # View transactions
-lhv pay --help                     # SEPA payment options
+```sh
+CODE=12345678
+emta login --qr-window --company "$CODE"
+emta tsd list --year 2026 --company "$CODE"
+emta logout
 ```
 
-### MCP Servers
+See the [e-MTA guide](./cli/emta/README.md), [Estonian e-MTA guide](./cli/emta/README.et.md) and [LHV guide](./cli/lhv/README.md) for company selection, authentication and available commands.
 
-```bash
-# Install dependencies
-bun install
+### RIK annual report CLI and MCP
 
-# Build all packages
-bun run build
+Use Node.js 22.12 or later. The following commands skip dependency install scripts and build the RIK package only.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build --workspace mcp/rik
+
+# Offline example with fictional data, no sign-in or submission
+node mcp/rik/dist/annual/cli.js annual prepare --file mcp/rik/examples/micro.json
 ```
 
-Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+The example prepares supported micro-report figures locally. It does not establish eligibility or file a report. See the [English RIK guide](./mcp/rik/README.md#verify-an-annual-report-prepared-in-tehtu) and [Estonian annual report guide](./mcp/rik/ANNUAL.md) before using real company data.
+
+To expose the annual report tools to an MCP client, add this server configuration. Replace the absolute path with your checkout location.
 
 ```json
 {
   "mcpServers": {
     "estonia-rik": {
       "command": "node",
-      "args": ["/path/to/estonia-ai-kit/mcp/rik/dist/index.js"]
-    },
-    "estonia-open-data": {
-      "command": "node",
-      "args": ["/path/to/estonia-ai-kit/mcp/open-data/dist/index.js"]
+      "args": ["/absolute/path/to/estonia-ai-kit/mcp/rik/dist/index.js", "--annual-only"]
     }
   }
 }
 ```
 
-### Claude Code Plugins
+`--annual-only` avoids the SQLite database and bulk data download. Public filing-status lookups need network access but no sign-in. Report preparation uses local inputs. An MCP client also receives the data you send it.
 
-This repository includes a [Claude Code plugin marketplace](https://docs.anthropic.com/en/docs/claude-code/plugins) with ready-to-use skills for AI-assisted workflows.
+Full company and board-member search needs additional setup with the native SQLite dependency, downloaded registry data and an imported database. Follow the [RIK search setup](./mcp/rik/README.md#step-1-build-the-database-for-local-company-searches), then run the server without `--annual-only`. The annual-only installation above does not prepare full search.
 
-```bash
-# Add the marketplace (one-time setup)
+### Claude Code skills
+
+Add this kit’s marketplace and install the skills you need.
+
+```text
 /plugin marketplace add tehtu/estonia-ai-kit
-
-# Install a plugin (e.g., LHV Bank or EMTA)
-/plugin install lhv@estonia-ai-kit
 /plugin install emta@estonia-ai-kit
 /plugin install rik@estonia-ai-kit
+/plugin install lhv@estonia-ai-kit
 ```
 
-Each plugin bundles a skill file that teaches Claude Code how to use the corresponding CLI tool. Install each CLI separately. For annual reports, follow the [RIK build and setup instructions](./mcp/rik/ANNUAL.md).
+Skills provide agent instructions. Install the corresponding CLI separately. For Tehtu’s own connection and workflows, use [Tehtu plugins](https://github.com/tehtu/plugins) and the [Tehtu agent guide](https://docs.tehtu.com/CLAUDE_GUIDE).
 
-## 🛠️ Project Structure
+## Other packages
 
-```
-estonia-ai-kit/
-├── cli/                       # CLI tools / skills (authenticated services)
-│   ├── emta/                  # EMTA Tax & Customs CLI (Go)
-│   └── lhv/                   # LHV Bank CLI (Go)
-├── mcp/                       # MCP servers
-│   ├── rik/                   # Business Register
-│   └── open-data/             # Statistics Estonia
-├── plugins/                   # Claude Code plugin marketplace
-│   ├── emta/                  # EMTA plugin + skill
-│   ├── lhv/                   # LHV plugin + skill
-│   └── rik/                   # Annual report plugin + skill
-├── packages/                  # Shared TypeScript libraries
-│   ├── shared/                # Common utilities
-│   └── riigiteataja-api-client/
-├── rag/                       # RAG pipelines
-│   └── riigiteataja/          # Legal documents
-└── tests/                     # E2E tests
-```
+| Package | Purpose |
+| --- | --- |
+| [Open Data MCP](./mcp/open-data/README.md) | Statistics Estonia and public datasets |
+| [Riigi Teataja RAG](./rag/riigiteataja/README.md) | Legal document retrieval |
+| [Shared utilities](./packages/shared/README.md) | Common TypeScript types and helpers |
+| [RIK MCP](./mcp/rik/README.md) | Registry search and annual report tools |
+| [LHV CLI](./cli/lhv/README.md) | Accounts, transactions and banking operations |
 
-## ⚡ Technical Stack
+See each package’s guide for its setup and current limitations. Public source portals include the [e-Business Register](https://ariregister.rik.ee/eng), [Tax and Customs Board](https://www.emta.ee/en) and [RIK open data portal](https://avaandmed.ariregister.rik.ee/en).
 
-| Component              | Technology                            | Purpose                             |
-| ---------------------- | ------------------------------------- | ----------------------------------- |
-| **MCP Servers**        | TypeScript, @modelcontextprotocol/sdk | AI assistant integration            |
-| **CLI Tools / Skills** | Go, Cobra                             | Terminal access and AI agent skills |
-| **API Clients**        | Axios, native fetch, net/http         | HTTP/REST communication             |
-| **Data Processing**    | CSV parsing, HTML parsing, JSON       | Handle various data formats         |
-| **Monorepo**           | Nx workspace                          | Consistent tooling and code sharing |
+## Contributing and support
 
-## 🧑‍💻 Development
+Read the [contribution guide](./CONTRIBUTING.md) before opening a pull request. Send security reports privately using the [security policy](./SECURITY.md). For installation and usage, contact [support@tehtu.app](mailto:support@tehtu.app). Keep private company data and credentials out of issues.
 
-### Prerequisites
+This community project is not affiliated with or endorsed by the Estonian government or any official Estonian institution or bank.
 
-- [Node.js 22.12+](https://nodejs.org/) and [Bun 1.0+](https://bun.sh/) for MCP servers and TS packages
-- [Go 1.25.6+](https://go.dev/) for CLI tools
+## License and attribution
 
-### Setup
-
-```bash
-git clone https://github.com/tehtu/estonia-ai-kit.git
-cd estonia-ai-kit
-
-# TypeScript packages
-bun install
-bun run build
-
-# Go CLI tools
-(cd cli/emta && go build -o emta .)
-(cd cli/lhv && make install)
-```
-
-### Testing
-
-```bash
-# TypeScript packages
-bun run test
-npx nx test rik-mcp-server
-npx nx test open-data-mcp-server
-npx nx test shared
-```
-
-## 🔗 Estonian Government Resources
-
-- 🏛️ [e-Business Register](https://ariregister.rik.ee/eng) - Official business registry portal
-- 💼 [EMTA (Tax & Customs)](https://www.emta.ee/en) - Estonian Tax and Customs Board
-- 📊 [Open Data Portal](https://andmed.eesti.ee/) - Estonian government open data
-- 🔐 [X-Road](https://x-tee.ee/en/) - Estonian data exchange platform
-- 🇪🇪 [e-Estonia](https://e-estonia.com/) - Digital society overview
-- 📚 [RIK Developer Portal](https://avaandmed.ariregister.rik.ee/en) - Business registry API documentation
-
-## 🤝 Contributing
-
-Read the [contribution guide](./CONTRIBUTING.md) before opening a pull request. Send security reports privately using the [security policy](./SECURITY.md).
-
-## ⚖️ License
-
-This fork remains under the [GNU Affero General Public License v3.0](./LICENSE). See [licensing, source and attribution](./NOTICE.md) for the changes in this fork and the obligations for modified versions.
+This fork remains under the [GNU Affero General Public License v3.0](./LICENSE). See [licensing, source and attribution](./NOTICE.md) for changes in this fork, component notices and obligations for modified versions.
 
 Copyright © 2025 [Stefano Amorelli](https://amorelli.tech). Subsequent contributions remain with their respective authors.
 
-[Tehtu](https://tehtu.com) (OÜ HMB tech) maintains this fork. Contact [legal@tehtu.com](mailto:legal@tehtu.com) about licensing or [support@tehtu.app](mailto:support@tehtu.app) for help.
+[Tehtu](https://tehtu.com) (OÜ HMB tech) maintains this fork. Contact [legal@tehtu.com](mailto:legal@tehtu.com) about licensing. Tehtu’s hosted accounting product is separate from this AGPL-licensed kit.
