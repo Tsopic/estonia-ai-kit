@@ -2,6 +2,6 @@
   "name": "rik",
   "description": "Check Estonian annual report status and prepare, reconcile and review a micro report with the e-Business Register portal.",
   "version": "0.1.0",
-  "repository": "https://github.com/Tsopic/estonia-ai-kit",
+  "repository": "https://github.com/tehtu/estonia-ai-kit",
   "license": "AGPL-3.0"
 }
